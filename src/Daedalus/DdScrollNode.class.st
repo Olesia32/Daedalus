@@ -1,3 +1,12 @@
+"
+I represent a `SpScrollableLayout` in the model: a container with one child at most, which can be scrolled when it is larger.
+
+### Hierarchy
+`Object`
+`DdLayoutNode`
+`DdBoxNode`
+`DdScrollNode` (this is me)
+"
 Class {
 	#name : 'DdScrollNode',
 	#superclass : 'DdBoxNode',
@@ -8,28 +17,26 @@ Class {
 
 { #category : 'testing' }
 DdScrollNode >> canAcceptChild [
-"A scrollable layout shows exactly one child."
 
 	^ children isEmpty
 ]
 
 { #category : 'resizing' }
 DdScrollNode >> childResizeHandles [
-"The child's size is the scrolled content's own; the scroll area is sized by its parent."
 
 	^ #(  )
 ]
 
 { #category : 'constraints' }
-DdScrollNode >> constraintPropertiesFor: aChild [
+DdScrollNode >> constraintPropertiesFor: arg1 [
 
 	^ #(  )
 ]
 
 { #category : 'testing' }
-DdScrollNode >> isChildMessage: aMessage [
+DdScrollNode >> isChildMessage: arg1 [
 
-	^ aMessage selector = #child:
+	^ arg1 selector = #child:
 ]
 
 { #category : 'labels' }
@@ -45,20 +52,20 @@ DdScrollNode >> layoutProperties [
 ]
 
 { #category : 'editing' }
-DdScrollNode >> newAddMessageFor: aNode [
+DdScrollNode >> newAddMessageFor: arg1 [
 
 	^ OCMessageNode
 		  receiver: cascade receiver copy
 		  selector: #child:
-		  arguments: { aNode addMessage arguments first }
+		  arguments: { arg1 addMessage arguments first }
 ]
 
 { #category : 'printing' }
-DdScrollNode >> printOn: aStream [
+DdScrollNode >> printOn: arg1 [
 
-	aStream nextPutAll: 'Scroll'.
-	propertyMessages do: [ :m |
-			aStream
+	arg1 nextPutAll: 'Scroll'.
+	propertyMessages do: [ :arg2 |
+			arg1
 				space;
-				nextPutAll: m selector ]
+				nextPutAll: arg2 selector ]
 ]

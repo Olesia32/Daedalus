@@ -1,3 +1,28 @@
+"
+I am the AI page of the designer. The user describes a form in plain words, and I ask the configured language model to
+generate it, or to change the form already open in the designer, and then import the answer into the edited class.
+I show what is happening in a status line and keep one panel per designer.
+
+### Hierarchy
+`SpPresenter`
+`DdAiPanelPresenter` (this is me)
+
+### Instance Variables
+- _designer_: `DdDesignerPresenter` — the designer whose class I change
+- _requestText_: `SpTextPresenter` — the user's request
+- _newFormCheckBox_: `SpCheckBoxPresenter` — start a new form instead of changing the current one
+- _generateButton_: `SpButtonPresenter` — sends the request
+- _statusText_: `SpTextPresenter` — progress and error messages
+- _summaryLabel_: `SpLabelPresenter` — the provider and model in use
+- _settingsButton_: `SpButtonPresenter` — opens `DdAiSettingsPresenter`
+
+### Class Variables
+- _Panels_: `WeakIdentityKeyDictionary` — designer -> its panel
+
+### Public API
+- `DdAiPanelPresenter class>>#forDesigner:` — the panel of a designer, created on first use
+- `DdAiPanelPresenter>>#generate` — sends the request and applies the answer
+"
 Class {
 	#name : 'DdAiPanelPresenter',
 	#superclass : 'SpPresenter',

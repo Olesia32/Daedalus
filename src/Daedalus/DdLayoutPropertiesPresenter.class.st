@@ -1,3 +1,25 @@
+"
+I am the Layout tab of the property panel. For the selected node I show the properties of its own layout, when it is a
+container, and its constraints in the parent; Apply writes the changed values through `DdLayoutEditor` and recompiles the
+class. Related inputs are coupled, e.g. a box child's expand with its size.
+
+### Hierarchy
+`SpPresenter`
+`DdLayoutPropertiesPresenter` (this is me)
+
+### Instance Variables
+- _presenterClass_: `Class` — the class being designed
+- _path_: `Array` — the path of the selected node
+- _kindLabel_: `SpLabelPresenter` — the kind of the node
+- _rows_: `Dictionary` — layout property -> its input
+- _constraintRows_: `Dictionary` — constraint key -> its input
+- _notebook_: `SpNotebookPresenter` — the sections, when shown in a window
+- _applyButton_: `SpButtonPresenter` — writes the changes
+- _applyAction_: `BlockClosure` — called after the changes were applied
+
+### Public API
+- `DdLayoutPropertiesPresenter class>>#embeddedForClass:path:` — the tab for a node, to embed in the panel
+"
 Class {
 	#name : 'DdLayoutPropertiesPresenter',
 	#superclass : 'SpPresenter',

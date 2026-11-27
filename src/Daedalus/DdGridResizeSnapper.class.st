@@ -1,3 +1,20 @@
+"
+I snap a grid child to cells while it is resized: from the rectangle the user drags I compute the cells it covers, and
+the rectangle of those cells that is shown as a preview.
+
+### Hierarchy
+`Object`
+`DdGridResizeSnapper` (this is me)
+
+### Instance Variables
+- _geometry_: `DdGridCellGeometry` — the geometry of the live grid
+- _grid_: `DdGridNode` — the grid
+- _node_: `DdLayoutNode` — the child being resized
+
+### Public API
+- `DdGridResizeSnapper class>>#geometry:node:` — a snapper for a grid child
+- `DdGridResizeSnapper>>#cellsFor:handle:` — the position and span for a rectangle
+"
 Class {
 	#name : 'DdGridResizeSnapper',
 	#superclass : 'Object',

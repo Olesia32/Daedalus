@@ -44,7 +44,7 @@ DdWidgetDescriptor >> label [
 	^ label
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'initialization' }
 DdWidgetDescriptor >> label: arg1 icon: arg2 presenter: arg3 [
 
 	label := arg1.

@@ -1,3 +1,22 @@
+"
+I am the abstract node of the layout model: the tree that `DdLayoutParser` builds from `defaultLayout`. A node knows its
+parent and the add message that puts it into its parent, and can answer what the designer needs about it: its label in
+the tree, its path, which constraints its children have, which resize handles it offers and whether it accepts drops.
+
+### Hierarchy
+`Object`
+`DdLayoutNode` (this is me)
+
+### Instance Variables
+- _parent_: `DdBoxNode` — the container, or nil for the root
+- _addMessage_: `OCMessageNode` — the message that adds me to my parent, or nil for the root
+
+### Public API
+- `DdLayoutNode>>#path` — my indexes from the root
+- `DdLayoutNode>>#nodeAtPath:` — a descendant by its path
+- `DdLayoutNode>>#constraintPropertiesFor:` / `#constraintValuesOf:` — the constraints of a child
+- `DdLayoutNode>>#treeLabel` / `#displayLabel` — what the component tree shows
+"
 Class {
 	#name : 'DdLayoutNode',
 	#superclass : 'Object',
@@ -11,49 +30,40 @@ Class {
 }
 
 { #category : 'parsing' }
-DdLayoutNode class >> blockMessagesOf: aBlockNode [
-	"The messages a constraints block sends to its argument: [ :c | c expand: false; padding: 2 ]
-or [ :c | c expand: false. c padding: 2 ]. Answers nil for anything else."
+DdLayoutNode class >> blockMessagesOf: arg1 [
 
-	| argumentName messages |
-	(aBlockNode isBlock and: [ aBlockNode arguments size = 1 ]) ifFalse: [
-		^ nil ].
-	argumentName := aBlockNode arguments first name.
-	messages := OrderedCollection new.
-	aBlockNode body statements do: [ :statement |
-			| receiver |
-			receiver := statement isCascade
-				            ifTrue: [ statement receiver ]
-				            ifFalse: [
-				            statement isMessage ifTrue: [ statement receiver ] ].
-			(receiver notNil and: [
-				 receiver isVariable and: [ receiver name = argumentName ] ])
+	| tmp1 tmp2 |
+	(arg1 isBlock and: [ arg1 arguments size = 1 ]) ifFalse: [ ^ nil ].
+	tmp1 := arg1 arguments first name.
+	tmp2 := OrderedCollection new.
+	arg1 body statements do: [ :arg2 |
+			| tmp3 |
+			tmp3 := arg2 isCascade
+				        ifTrue: [ arg2 receiver ]
+				        ifFalse: [ arg2 isMessage ifTrue: [ arg2 receiver ] ].
+			(tmp3 notNil and: [ tmp3 isVariable and: [ tmp3 name = tmp1 ] ])
 				ifFalse: [ ^ nil ].
-			statement isCascade
-				ifTrue: [ messages addAll: statement messages ]
-				ifFalse: [ messages add: statement ] ].
-	^ messages
+			arg2 isCascade
+				ifTrue: [ tmp2 addAll: arg2 messages ]
+				ifFalse: [ tmp2 add: arg2 ] ].
+	^ tmp2
 ]
 
 { #category : 'parsing' }
-DdLayoutNode class >> blockSource: aCollectionOfStrings [
-"[ :constraints | constraints a; b ] as a parsed block node."
+DdLayoutNode class >> blockSource: arg1 [
 
 	^ OCParser parseExpression:
-		  '[ :constraints | constraints '
-		  , ('; ' join: aCollectionOfStrings) , ' ]'
+		  '[ :constraints | constraints ' , ('; ' join: arg1) , ' ]'
 ]
 
 { #category : 'parsing' }
-DdLayoutNode class >> pointFromNode: anExpression [
-"10 @ 20 written in the code -> 10@20, or nil when it is not a literal point."
+DdLayoutNode class >> pointFromNode: arg1 [
 
-	(anExpression notNil and: [
-		 anExpression isMessage and: [ anExpression selector = #@ ] ])
+	(arg1 notNil and: [ arg1 isMessage and: [ arg1 selector = #@ ] ])
 		ifFalse: [ ^ nil ].
-	(anExpression receiver isLiteralNode and: [
-		 anExpression arguments first isLiteralNode ]) ifFalse: [ ^ nil ].
-	^ anExpression receiver value @ anExpression arguments first value
+	(arg1 receiver isLiteralNode and: [
+		 arg1 arguments first isLiteralNode ]) ifFalse: [ ^ nil ].
+	^ arg1 receiver value @ arg1 arguments first value
 ]
 
 { #category : 'parsing' }
@@ -116,7 +126,7 @@ DdLayoutNode >> addMessage: aMessageNode [
 ]
 
 { #category : 'constraints' }
-DdLayoutNode >> addMessageFor: aChild values: aDictionary [
+DdLayoutNode >> addMessageFor: arg1 values: arg2 [
 
 	^ self error: self kindLabel , ' has no constraints to set'
 ]
@@ -155,7 +165,6 @@ DdLayoutNode >> canMoveUp [
 
 { #category : 'resizing' }
 DdLayoutNode >> childResizeHandles [
-"The resize handles a child of this node gets on the canvas. Only containers have children."
 
 	^ #(  )
 ]
@@ -182,16 +191,13 @@ DdLayoutNode >> constraintArguments [
 ]
 
 { #category : 'constraints' }
-DdLayoutNode >> constraintPropertiesFor: aChild [
-"How aChild sits in this container, as editable properties. None by default."
+DdLayoutNode >> constraintPropertiesFor: arg1 [
 
 	^ #(  )
 ]
 
 { #category : 'constraints' }
-DdLayoutNode >> constraintValuesOf: aChild [
-"Key -> value for every constraint property, read from aChild's add-message; nil when that
-message is written in a form the designer cannot edit safely."
+DdLayoutNode >> constraintValuesOf: arg1 [
 
 	^ Dictionary new
 ]
@@ -211,21 +217,22 @@ DdLayoutNode >> constraintsLabel [
 ]
 
 { #category : 'searching' }
-DdLayoutNode >> deepestContainerContaining: aPoint rectangles: aOneArgBlock [
+DdLayoutNode >> deepestContainerContaining: arg1 rectangles: arg2 [
 
-	| best |
-	best := nil.
-	self allNodesDo: [ :node |
-			node isContainerNode ifTrue: [
-					((aOneArgBlock value: node path)
+	| tmp2 |
+	tmp2 := nil.
+	self allNodesDo: [ :arg3 |
+			| tmp3 |
+			arg3 isContainerNode ifTrue: [
+					((tmp3 := arg2 value: arg3 path)
 						 ifNil: [ false ]
-						 ifNotNil: [ :rect | rect containsPoint: aPoint ]) ifTrue: [
-							(best isNil or: [ node path size > best size ]) ifTrue: [
-								best := node path ] ] ] ].
-	^ best
+						 ifNotNil: [ tmp3 containsPoint: arg1 ]) ifTrue: [
+							(tmp2 isNil or: [ arg3 path size > tmp2 size ]) ifTrue: [
+								tmp2 := arg3 path ] ] ] ].
+	^ tmp2
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'labels' }
 DdLayoutNode >> displayLabel [
 	"What the component tree shows. Defaults to the full label."
 
@@ -291,6 +298,7 @@ DdLayoutNode >> gridSpan [
 
 { #category : 'testing' }
 DdLayoutNode >> isContainerNode [
+
 	^ false
 ]
 
@@ -323,16 +331,14 @@ DdLayoutNode >> labelForMessage: aMessage [
 
 { #category : 'properties' }
 DdLayoutNode >> layoutProperties [
-"The properties of this layout that the designer can edit (see DdLayoutProperty)."
 
 	^ #(  )
 ]
 
 { #category : 'navigation' }
-DdLayoutNode >> nodeAtPath: aPath [
-"The node reached from the receiver through the child indexes in aPath."
+DdLayoutNode >> nodeAtPath: arg1 [
 
-	^ aPath inject: self into: [ :node :i | node children at: i ]
+	^ arg1 inject: self into: [ :arg2 :arg3 | arg2 children at: arg3 ]
 ]
 
 { #category : 'accessing' }
@@ -363,28 +369,31 @@ DdLayoutNode >> printTreeOn: aStream indent: n [
 ]
 
 { #category : 'editing' }
-DdLayoutNode >> replaceAddMessageWith: aNewMessageNode [
+DdLayoutNode >> replaceAddMessageWith: arg1 [
 
-	| index |
-	index := parent cascade messages identityIndexOf: addMessage.
-	index = 0 ifTrue: [
+	| tmp1 |
+	tmp1 := parent cascade messages identityIndexOf: addMessage.
+	tmp1 = 0 ifTrue: [
 		^ self error: 'Add-message not found in parent cascade' ].
-	aNewMessageNode receiver: parent cascade receiver copy.
-	aNewMessageNode parent: parent cascade.
-	parent cascade messages at: index put: aNewMessageNode.
-	addMessage := aNewMessageNode
+	nil.
+	arg1
+		receiver: parent cascade receiver copy;
+		parent: parent cascade.
+	parent cascade messages at: tmp1 put: arg1.
+	addMessage := arg1
 ]
 
 { #category : 'resizing' }
 DdLayoutNode >> resizeHandles [
 
-	^ parent
+	| tmp1 |
+	^ (tmp1 := parent)
 		  ifNil: [ #(  ) ]
-		  ifNotNil: [ :container | container resizeHandlesFor: self ]
+		  ifNotNil: [ tmp1 resizeHandlesFor: self ]
 ]
 
 { #category : 'resizing' }
-DdLayoutNode >> resizeHandlesFor: aChild [
+DdLayoutNode >> resizeHandlesFor: arg1 [
 
 	^ self childResizeHandles
 ]

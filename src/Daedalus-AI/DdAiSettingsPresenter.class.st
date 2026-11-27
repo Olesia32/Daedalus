@@ -1,3 +1,21 @@
+"
+I am the AI settings window. The user picks a provider and sets its base URL, API key and model; the list of models can be
+loaded from the provider in the background. What is entered is stored in `DdAiSettings`.
+
+### Hierarchy
+`SpPresenter`
+`DdAiSettingsPresenter` (this is me)
+
+### Instance Variables
+- _providerList_: `SpDropListPresenter` — the providers of `DdLlmProvider class>>#all`
+- _baseUrlInput_: `SpTextInputFieldPresenter` — the server address
+- _keyInput_: `SpTextInputFieldPresenter` — the API key
+- _keyHint_: `SpLabelPresenter` — where the key comes from (typed or environment variable)
+- _modelInput_: `SpTextInputFieldPresenter` — the model name
+- _loadModelsButton_: `SpButtonPresenter` — asks the provider for its models
+- _modelList_: `SpListPresenter` — the models found, a click copies one into the model field
+- _statusLabel_: `SpLabelPresenter` — the result of the last action
+"
 Class {
 	#name : 'DdAiSettingsPresenter',
 	#superclass : 'SpPresenter',

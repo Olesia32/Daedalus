@@ -34,46 +34,37 @@ Class {
 
 { #category : 'adding' }
 DdTimePickerPropertyDescriptor >> addSpecificFieldsTo: aPanel for: aPresenter [
+	"Each field shows the presenter's current value; a value the presenter does not have leaves
+	the field empty (an empty text, never nil - collectPropertiesWithVarName: reads them all)."
 
+	| show |
 	hourInput := SpTextInputFieldPresenter new.
 	minutesInput := SpTextInputFieldPresenter new.
 	okLabelInput := SpTextInputFieldPresenter new.
 	cancelLabelInput := SpTextInputFieldPresenter new.
 	mainColorInput := SpTextInputFieldPresenter new.
 	additionColorInput := SpTextInputFieldPresenter new.
-
-	[ hourInput text: aPresenter hour asString ]
-		on: Error
-		do: [ ].
-	[ minutesInput text: aPresenter minutes asString ]
-		on: Error
-		do: [ ].
-	[ okLabelInput text: aPresenter okButtonLabel ]
-		on: Error
-		do: [ ].
-	[ cancelLabelInput text: aPresenter cancelButtonLabel ]
-		on: Error
-		do: [ ].
-	[ mainColorInput text: aPresenter color ]
-		on: Error
-		do: [ ].
-	[ additionColorInput text: aPresenter additionColor ]
-		on: Error
-		do: [ ].
-
+	show := [ :input :valueBlock |
+		[ valueBlock value ifNotNil: [ :value | input text: value asString ] ]
+			on: Error
+			do: [ ] ].
+	show value: hourInput value: [ aPresenter hour ].
+	show value: minutesInput value: [ aPresenter minutes ].
+	show value: okLabelInput value: [ aPresenter okButtonLabel ].
+	show value: cancelLabelInput value: [ aPresenter cancelButtonLabel ].
+	show value: mainColorInput value: [ aPresenter color ].
+	show value: additionColorInput value: [ aPresenter additionColor ].
 	aPanel
 		add: (self rowFor: 'Hour (0-23)' input: hourInput) expand: false;
-		add: (self rowFor: 'Minutes (0-59)' input: minutesInput)
-		expand: false;
+		add: (self rowFor: 'Minutes (0-59)' input: minutesInput) expand: false;
 		add: (self rowFor: 'Ok label' input: okLabelInput) expand: false;
-		add: (self rowFor: 'Cancel label' input: cancelLabelInput)
-		expand: false;
+		add: (self rowFor: 'Cancel label' input: cancelLabelInput) expand: false;
 		add: (self rowFor: 'Main color' input: mainColorInput) expand: false;
-		add: (self rowFor: 'Addition color' input: additionColorInput)
-		expand: false
+		add: (self rowFor: 'Addition color' input: additionColorInput) expand: false
+
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'collecting' }
 DdTimePickerPropertyDescriptor >> collectPropertiesWithVarName: varName [
 
 	| result |

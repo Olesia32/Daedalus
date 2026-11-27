@@ -1,9 +1,22 @@
+"
+I build the layout model from source. I read a `defaultLayout` method (or a stand-alone expression) and turn every layout
+cascade into a container node of the matching kind, every presenter variable into a `DdWidgetNode`, and anything else
+into a `DdOpaqueNode`. A method written one message per statement is first folded by `DdCascadeReconstructor`.
+
+### Hierarchy
+`Object`
+`DdLayoutParser` (this is me)
+
+### Public API
+- `DdLayoutParser>>#parseMethodSource:` — the root node of a method
+- `DdLayoutParser>>#parseExpressionSource:` — the root node of an expression, or nil
+"
 Class {
 	#name : 'DdLayoutParser',
 	#superclass : 'Object',
-	#category : 'Daedalus-Daedalus-LayoutModel',
+	#category : 'Daedalus-Daedalus-Services',
 	#package : 'Daedalus',
-	#tag : 'Daedalus-LayoutModel'
+	#tag : 'Daedalus-Services'
 }
 
 { #category : 'parsing' }

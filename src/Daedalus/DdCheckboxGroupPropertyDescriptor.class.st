@@ -28,7 +28,7 @@ Class {
 	#tag : 'Daedalus-DataModel'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'adding' }
 DdCheckboxGroupPropertyDescriptor >> addSelectionFieldsTo: aPanel for: aPresenter [ 
     selectionPanel := aPanel.
     targetPresenter := aPresenter.
@@ -51,7 +51,7 @@ DdCheckboxGroupPropertyDescriptor >> addSelectionPropertiesTo: result varName: v
         yourself).
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'updating' }
 DdCheckboxGroupPropertyDescriptor >> onItemsChanged: newItems [ 
 "Replaces the items in the selection list with newItems when the group's item collection changes."
 
@@ -59,7 +59,7 @@ DdCheckboxGroupPropertyDescriptor >> onItemsChanged: newItems [
     self rebuildSelectionCheckboxes.
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'updating' }
 DdCheckboxGroupPropertyDescriptor >> rebuildSelectionCheckboxes [ 
     
     selectionCheckboxes := OrderedCollection new.

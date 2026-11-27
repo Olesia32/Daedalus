@@ -1,3 +1,20 @@
+"
+I ask a language model for a form description. I send the system instruction of `DdFormSpecPrompt` with the user's
+request (and the current form, when it is being changed), cut the JSON out of the answer and check it against the target
+class. When the answer has problems I send them back once and ask for a corrected one.
+
+### Hierarchy
+`Object`
+`DdFormSpecGenerator` (this is me)
+
+### Instance Variables
+- _client_: `DdLlmClient` — the model to ask
+- _attempts_: `Integer` — how many answers the last request took
+- _targetClass_: `Class` — the class the answer will be imported into
+
+### Public API
+- `DdFormSpecGenerator>>#descriptionFor:current:` — a checked form description for a request
+"
 Class {
 	#name : 'DdFormSpecGenerator',
 	#superclass : 'Object',

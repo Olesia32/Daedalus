@@ -1,3 +1,19 @@
+"
+I draw the frame of the selected widget and its resize handles over the preview. I lie in the world above the designer
+window, follow the selected morph while it moves or scrolls, and never take part in hit testing. Stepping never signals
+an error: one would repeat on every step and freeze the image.
+
+### Hierarchy
+`Morph`
+`DdSelectionGlassMorph` (this is me)
+
+### Instance Variables
+- _targetMorph_: `Morph` — the morph of the selected widget
+- _targetProvider_: `BlockClosure` — answers the current target
+- _handlesProvider_: `BlockClosure` — answers the names of the handles to draw
+- _lastRectangle_: `Rectangle` — the frame drawn last, to redraw only on a change
+- _idleSteps_: `Integer` — steps without a live target, before I hide
+"
 Class {
 	#name : 'DdSelectionGlassMorph',
 	#superclass : 'Morph',
@@ -29,9 +45,11 @@ DdSelectionGlassMorph >> containsPoint: arg1 event: arg2 [
 DdSelectionGlassMorph >> currentHandleNames [
 
 	^ [
-		  handlesProvider
-			  ifNil: [ #(  ) ]
-			  ifNotNil: [ :provider | provider value ifNil: [ #(  ) ] ] ]
+		  | tmp1 |
+		  (tmp1 := handlesProvider) ifNil: [ #(  ) ] ifNotNil: [
+				  | tmp3 |
+				  tmp3 := tmp1 value.
+				  tmp3 ifNil: [ #(  ) ] ifNotNil: [ tmp3 ] ] ]
 		  on: Error
 		  do: [ #(  ) ]
 ]
@@ -40,9 +58,9 @@ DdSelectionGlassMorph >> currentHandleNames [
 DdSelectionGlassMorph >> currentTargetFromProvider [
 
 	^ [
-		  | tmp1 tmp3 |
-		  tmp3 := tmp1 := targetProvider.
-		  tmp3 ifNotNil: [ tmp1 value ] ]
+		  | tmp1 tmp2 |
+		  tmp2 := tmp1 := targetProvider.
+		  tmp2 ifNotNil: [ tmp1 value ] ]
 		  on: Error
 		  do: [ ]
 ]
@@ -80,10 +98,9 @@ DdSelectionGlassMorph >> frameRectangle [
 ]
 
 { #category : 'accessing' }
-DdSelectionGlassMorph >> handlesProvider: aBlock [
-"aBlock answers the names of the resize handles to draw on the frame (see DdResizeHandles)."
+DdSelectionGlassMorph >> handlesProvider: arg1 [
 
-	handlesProvider := aBlock.
+	handlesProvider := arg1.
 	self changed
 ]
 
@@ -140,7 +157,8 @@ DdSelectionGlassMorph >> showGlass [
 { #category : 'actions' }
 DdSelectionGlassMorph >> showIn: arg1 [
 
-	arg1 ifNil: [ ^ self ] ifNotNil: [ arg1 ].
+	arg1 ifNil: [ ^ self ].
+	arg1.
 	owner == arg1 ifFalse: [ arg1 addMorphFront: self ].
 	self syncWithTarget
 ]

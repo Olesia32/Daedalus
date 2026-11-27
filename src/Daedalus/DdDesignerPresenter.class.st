@@ -38,7 +38,7 @@ Class {
 	#tag : 'Daedalus-UI'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'instance creation' }
 DdDesignerPresenter class >> onPresenter: aPresenterClass [
     
    ^ self new

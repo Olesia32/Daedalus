@@ -1,3 +1,21 @@
+"
+I describe where a dragged item would be dropped: the container and either the index among its children, a grid cell,
+or a point in an absolute layout. A drop on a taken grid cell swaps the two children. A drop that would leave the item
+where it is, is a no-op.
+
+### Hierarchy
+`Object`
+`DdDropTarget` (this is me)
+
+### Instance Variables
+- _containerPath_: `Array` — the path of the container
+- _index_: `Integer` — the position among the children of an ordered container
+- _cell_: `Point` — the grid cell, for a grid
+- _point_: `Point` — the position, for an absolute layout
+- _swapWithPath_: `Array` — the path of the child that is swapped, or nil
+- _indicator_: `Rectangle` — where the drop indicator is drawn
+- _isNoOp_: `Boolean` — true when the drop changes nothing
+"
 Class {
 	#name : 'DdDropTarget',
 	#superclass : 'Object',

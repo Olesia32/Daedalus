@@ -36,7 +36,7 @@ DdListPropertyDescriptor >> collectPropertiesWithVarName: varName [
 	^ result
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'actions' }
 DdListPropertyDescriptor >> loadFromFile [ 
 "Opens a file picker for .txt files, reads non-empty lines, and loads them into the items list."
 
@@ -54,6 +54,6 @@ DdListPropertyDescriptor >> loadFromFile [
 	] on: Error do: [ self inform: 'Cannot open file' ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'updating' }
 DdListPropertyDescriptor >> onItemsChanged: newItems [
 ]

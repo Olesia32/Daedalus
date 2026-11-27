@@ -1,3 +1,14 @@
+"
+I represent a `SpGridLayout` in the model. My children are placed in cells with a position and a span, so I accept drops
+on a cell; a drop on a taken cell swaps the two children. My layout properties are the spacing and the homogeneity of
+columns and rows.
+
+### Hierarchy
+`Object`
+`DdLayoutNode`
+`DdBoxNode`
+`DdGridNode` (this is me)
+"
 Class {
 	#name : 'DdGridNode',
 	#superclass : 'DdBoxNode',
@@ -82,7 +93,6 @@ DdGridNode >> childBlocking: aCell span: aSpan ignoring: aNode [
 
 { #category : 'resizing' }
 DdGridNode >> childResizeHandles [
-"All eight: the left/top ones move the cell as well as change the span."
 
 	^ DdResizeHandles allHandleNames
 ]

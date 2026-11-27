@@ -1,3 +1,12 @@
+"
+I talk to the Anthropic Messages API. I build the request body with the system text and the conversation, send the
+Anthropic headers, and read the text of the answer and the list of available models.
+
+### Hierarchy
+`Object`
+`DdLlmClient`
+`DdAnthropicClient` (this is me)
+"
 Class {
 	#name : 'DdAnthropicClient',
 	#superclass : 'DdLlmClient',

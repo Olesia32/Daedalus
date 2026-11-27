@@ -1,3 +1,24 @@
+"
+I hold the AI settings of the image on my class side: the chosen provider, and for each provider its API key, model and
+base URL. A key not typed in the settings is taken from the provider's environment variable. I also create the client
+for the current provider.
+
+### Hierarchy
+`Object`
+`DdAiSettings` (this is me)
+
+### Class Variables
+- _ProviderId_: `Symbol` — the id of the current `DdLlmProvider`
+- _Keys_: `Dictionary` — provider id -> API key typed in the settings
+- _Models_: `Dictionary` — provider id -> model name
+- _BaseUrls_: `Dictionary` — provider id -> base URL
+
+### Public API
+- `DdAiSettings class>>#provider` — the current provider
+- `DdAiSettings class>>#newClient` — a ready `DdLlmClient` for the current provider
+- `DdAiSettings class>>#summary` — e.g. 'Gemini - gemini-3.5-flash-lite'
+- `DdAiSettings class>>#forgetKeys` — removes every stored key, before giving the image to someone else
+"
 Class {
 	#name : 'DdAiSettings',
 	#superclass : 'Object',

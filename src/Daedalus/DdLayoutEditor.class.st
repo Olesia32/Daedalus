@@ -1,3 +1,24 @@
+"
+I edit the `defaultLayout` of a presenter class as a model. I parse the source into a tree of layout nodes over its AST,
+make every change by changing the AST (insert, move, remove and wrap nodes, set layout properties and constraints, place
+children in a grid or an absolute layout), and give back the formatted source to compile. Nodes are addressed by
+paths: the indexes of the node from the root.
+
+### Hierarchy
+`Object`
+`DdLayoutEditor` (this is me)
+
+### Instance Variables
+- _ast_: `OCMethodNode` — the parsed method
+- _root_: `DdLayoutNode` — the root of the model
+
+### Public API
+- `DdLayoutEditor class>>#forClass:` / `#on:` — an editor of a class or of a source
+- `DdLayoutEditor>>#nodeAt:` — the node at a path
+- `DdLayoutEditor>>#insertWidget:into:at:`, `#moveAt:toBoxAt:index:`, `#removeAt:`, `#wrapAt:in:` — structural edits
+- `DdLayoutEditor>>#set:to:at:` / `#setConstraints:at:` — properties and constraints
+- `DdLayoutEditor>>#applyTo:` — compiles the result into a class
+"
 Class {
 	#name : 'DdLayoutEditor',
 	#superclass : 'Object',
@@ -5,9 +26,9 @@ Class {
 		'ast',
 		'root'
 	],
-	#category : 'Daedalus-Daedalus-LayoutModel',
+	#category : 'Daedalus-Daedalus-Services',
 	#package : 'Daedalus',
-	#tag : 'Daedalus-LayoutModel'
+	#tag : 'Daedalus-Services'
 }
 
 { #category : 'containers' }
@@ -34,13 +55,14 @@ DdLayoutEditor class >> forClass: aClass [
 ]
 
 { #category : 'containers' }
-DdLayoutEditor class >> labelForKind: aKind [
+DdLayoutEditor class >> labelForKind: arg1 [
 
-	^ (self containerKinds
-		   detect: [ :each | each key = aKind ]
-		   ifNone: [ nil ])
-		  ifNil: [ aKind asString ]
-		  ifNotNil: [ :association | association value ]
+	| tmp1 |
+	^ (tmp1 := self containerKinds
+		           detect: [ :arg2 | arg2 key = arg1 ]
+		           ifNone: [ ])
+		  ifNil: [ arg1 asString ]
+		  ifNotNil: [ tmp1 value ]
 ]
 
 { #category : 'paths' }
@@ -106,26 +128,27 @@ created with Wrap, never empty with Add."
 ]
 
 { #category : 'containers' }
-DdLayoutEditor >> addContainer: aKind near: aPath [
-"Adds a new empty container inside the node at aPath when that is a container, otherwise
-right after that node. Answers the path of the new container. Wrap-only kinds are refused."
+DdLayoutEditor >> addContainer: arg1 near: arg2 [
 
-	| node newIndex parentPath |
-	(self class wrapOnlyKinds includes: aKind) ifTrue: [
-			^ self error: (self class labelForKind: aKind)
+	| tmp1 tmp2 tmp3 |
+	(self class wrapOnlyKinds includes: arg1) ifTrue: [
+			^ self error: (self class labelForKind: arg1)
 				  ,
 				  ' goes around existing content: select a widget or container and press Wrap' ].
-	node := self nodeAt: aPath.
-	(node isKindOf: DdBoxNode) ifTrue: [
-			newIndex := node children size + 1.
-			self insertContainer: aKind into: aPath at: newIndex.
-			^ aPath , { newIndex } ].
-	aPath isEmpty ifTrue: [
+	nil.
+	tmp1 := self nodeAt: arg2.
+	(tmp1 isKindOf: DdBoxNode) ifTrue: [
+			tmp2 := tmp1 children size + 1.
+			self insertContainer: arg1 into: arg2 at: tmp2.
+			^ arg2 , { tmp2 } ].
+	nil.
+	arg2 isEmpty ifTrue: [
 		^ self error: 'There is no container to add to' ].
-	parentPath := aPath allButLast.
-	newIndex := aPath last + 1.
-	self insertContainer: aKind into: parentPath at: newIndex.
-	^ parentPath , { newIndex }
+	nil.
+	tmp3 := arg2 allButLast.
+	tmp2 := arg2 last + 1.
+	self insertContainer: arg1 into: tmp3 at: tmp2.
+	^ tmp3 , { tmp2 }
 ]
 
 { #category : 'applying' }
@@ -152,12 +175,13 @@ DdLayoutEditor >> boxAt: aPath [
 ]
 
 { #category : 'constraints' }
-DdLayoutEditor >> constraintValuesAt: aPath [
+DdLayoutEditor >> constraintValuesAt: arg1 [
 
-	| node |
-	node := self nodeAt: aPath.
-	node parent ifNil: [ ^ nil ].
-	^ node parent constraintValuesOf: node
+	| tmp1 tmp3 |
+	tmp1 := self nodeAt: arg1.
+	tmp3 := tmp1 parent.
+	tmp3 ifNil: [ ^ nil ] ifNotNil: [ tmp3 ].
+	^ tmp1 parent constraintValuesOf: tmp1
 ]
 
 { #category : 'grid' }
@@ -458,17 +482,14 @@ DdLayoutEditor >> removeAt: aPath [
 ]
 
 { #category : 'properties' }
-DdLayoutEditor >> removeMessage: aMessage fromCascade: aCascade [
-"A cascade must never drop below two messages - Pharo prints a one-message cascade without
-the semicolon, and it would no longer parse as a layout (see DdBoxNode>>removeChild:)."
+DdLayoutEditor >> removeMessage: arg1 fromCascade: arg2 [
 
-	aCascade messages size <= 2 ifTrue: [
-			aCascade messages add: (OCMessageNode
-					 receiver: aCascade receiver copy
+	arg2 messages size <= 2 ifTrue: [
+			arg2 messages add: (OCMessageNode
+					 receiver: arg2 receiver copy
 					 selector: #yourself
 					 arguments: #(  )) ].
-	aCascade messages removeAt:
-		(aCascade messages identityIndexOf: aMessage)
+	arg2 messages removeAt: (arg2 messages identityIndexOf: arg1)
 ]
 
 { #category : 'private' }
@@ -539,77 +560,78 @@ DdLayoutEditor >> set: aProperty to: aValue at: aPath [
 ]
 
 { #category : 'absolute' }
-DdLayoutEditor >> setAbsoluteBoundsAt: aPath position: aPositionPoint extent: anExtentPoint [
-"Rewrites the add-message of the absolute child at aPath as add:atPoint:extent:, whatever form
-it had before (plain add:, add:atPoint:, add:bounds:)."
+DdLayoutEditor >> setAbsoluteBoundsAt: arg1 position: arg2 extent: arg3 [
 
-	| node |
-	node := self nodeAt: aPath.
-	(node parent isKindOf: DdAbsoluteNode) ifFalse: [
+	| tmp1 |
+	tmp1 := self nodeAt: arg1.
+	(tmp1 parent isKindOf: DdAbsoluteNode) ifFalse: [
 		^ self error: 'Not inside an absolute layout' ].
-	node replaceAddMessageWith: (OCMessageNode
+	tmp1 replaceAddMessageWith: (OCMessageNode
 			 receiver: (OCVariableNode named: 'layout')
 			 selector: #add:atPoint:extent:
 			 arguments: {
-					 node addMessage arguments first.
-					 (OCParser parseExpression: aPositionPoint printString).
-					 (OCParser parseExpression: anExtentPoint printString) }).
+					 tmp1 addMessage arguments first.
+					 (OCParser parseExpression: arg2 printString).
+					 (OCParser parseExpression: arg3 printString) }).
 	self reparse
 ]
 
 { #category : 'editing' }
-DdLayoutEditor >> setBoxSizeAt: aPath size: anInteger [
+DdLayoutEditor >> setBoxSizeAt: arg1 size: arg2 [
 
-	| node box |
-	node := self nodeAt: aPath.
-	box := node parent.
-	(box notNil and: [ box class == DdBoxNode ]) ifFalse: [
+	| tmp1 tmp2 |
+	tmp1 := self nodeAt: arg1.
+	tmp2 := tmp1 parent.
+	(tmp2 notNil and: [ tmp2 class == DdBoxNode ]) ifFalse: [
 		^ self error: 'Not inside a box layout' ].
-	node replaceAddMessageWith: (OCMessageNode
+	tmp1 replaceAddMessageWith: (OCMessageNode
 			 receiver: (OCVariableNode named: 'layout')
-			 selector: (box isHorizontal
+			 selector: (tmp2 isHorizontal
 					  ifTrue: [ #add:width: ]
 					  ifFalse: [ #add:height: ])
 			 arguments: {
-					 node addMessage arguments first.
-					 (OCParser parseExpression: anInteger printString) }).
+					 tmp1 addMessage arguments first.
+					 (OCParser parseExpression: arg2 printString) }).
 	self reparse
 ]
 
 { #category : 'constraints' }
-DdLayoutEditor >> setConstraints: aDictionary at: aPath [
-"Rewrites the add-message of the node at aPath from aDictionary (key -> value; a missing key
-takes its default). Every value is checked before anything changes."
+DdLayoutEditor >> setConstraints: arg1 at: arg2 [
 
-	| node container properties values |
-	node := self nodeAt: aPath.
-	container := node parent.
-	container ifNil: [
-		^ self error: 'The root layout is not inside a container' ].
-	properties := container constraintPropertiesFor: node.
-	properties isEmpty ifTrue: [
+	| tmp1 tmp2 tmp3 tmp4 tmp5 tmp6 tmp7 tmp9 |
+	tmp1 := self nodeAt: arg2.
+	tmp2 := tmp1 parent.
+	tmp2
+		ifNil: [ ^ self error: 'The root layout is not inside a container' ]
+		ifNotNil: [ tmp2 ].
+	tmp3 := tmp2 constraintPropertiesFor: tmp1.
+	tmp3 isEmpty ifTrue: [
 			^ self error:
-				  'A child of ' , container kindLabel
-				  , ' has no constraints to set' ].
-	values := Dictionary new.
-	properties do: [ :property |
-			| value |
-			value := aDictionary
-				         at: property key
-				         ifAbsent: [ property default ].
-			property validate: value.
-			values at: property key put: value ].
-	(container isKindOf: DdGridNode) ifTrue: [
-			| cell span |
-			cell := values at: #cell.
-			span := values at: #span.
-			cell x to: cell x + span x - 1 do: [ :column |
-					cell y to: cell y + span y - 1 do: [ :row |
-							(self gridOccupantIn: container at: column @ row ignoring: node)
-								ifNotNil: [
-								^ self error: 'That area is taken by another widget' ] ] ] ].
-	node replaceAddMessageWith:
-		(container addMessageFor: node values: values).
+				  'A child of ' , tmp2 kindLabel , ' has no constraints to set' ].
+	nil.
+	tmp4 := Dictionary new.
+	tmp3 do: [ :arg3 |
+			| tmp11 |
+			tmp11 := arg1 at: arg3 key ifAbsent: [ arg3 default ].
+			arg3 validate: tmp11.
+			tmp4 at: arg3 key put: tmp11 ].
+	(tmp2 isKindOf: DdGridNode) ifTrue: [
+			tmp5 := tmp4 at: #cell.
+			tmp6 := tmp4 at: #span.
+			tmp7 := tmp5 x + tmp6 x - 1.
+			tmp5 x to: tmp7 do: [ :tmp8 |
+					tmp9 := tmp5 y + tmp6 y - 1.
+					tmp5 y to: tmp9 do: [ :tmp10 |
+							| tmp13 |
+							tmp13 := self
+								         gridOccupantIn: tmp2
+								         at: tmp8 @ tmp10
+								         ignoring: tmp1.
+							tmp13 ifNotNil: [
+								^ self error: 'That area is taken by another widget' ] ].
+					tmp5 y ].
+			tmp5 x ].
+	tmp1 replaceAddMessageWith: (tmp2 addMessageFor: tmp1 values: tmp4).
 	self reparse
 ]
 
@@ -663,25 +685,23 @@ DdLayoutEditor >> setGridRowsHomogeneousAt: aPath [
 ]
 
 { #category : 'editing' }
-DdLayoutEditor >> setPanedSliderAt: aPath position: aFraction [
-"Sets positionOfSlider: of the paned layout at aPath, replacing the one it already has."
+DdLayoutEditor >> setPanedSliderAt: arg1 position: arg2 [
 
-	| paned cascade message index |
-	paned := self nodeAt: aPath.
-	(paned isKindOf: DdPanedNode) ifFalse: [
+	| tmp1 tmp2 tmp3 tmp4 |
+	tmp1 := self nodeAt: arg1.
+	(tmp1 isKindOf: DdPanedNode) ifFalse: [
 		^ self error: 'Not a paned layout' ].
-	cascade := paned cascade.
-	message := OCMessageNode
-		           receiver: cascade receiver copy
-		           selector: #positionOfSlider:
-		           arguments:
-		           { (OCParser parseExpression: aFraction printString) }.
-	message parent: cascade.
-	index := cascade messages findFirst: [ :each |
-		         each selector = #positionOfSlider: ].
-	index = 0
-		ifTrue: [ cascade messages addFirst: message ]
-		ifFalse: [ cascade messages at: index put: message ].
+	tmp2 := tmp1 cascade.
+	tmp3 := OCMessageNode
+		        receiver: tmp2 receiver copy
+		        selector: #positionOfSlider:
+		        arguments: { (OCParser parseExpression: arg2 printString) }.
+	tmp3 parent: tmp2.
+	tmp4 := tmp2 messages findFirst: [ :arg3 |
+		        arg3 selector = #positionOfSlider: ].
+	tmp4 = 0
+		ifTrue: [ tmp2 messages addFirst: tmp3 ]
+		ifFalse: [ tmp2 messages at: tmp4 put: tmp3 ].
 	self reparse
 ]
 

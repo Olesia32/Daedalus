@@ -30,32 +30,43 @@ Class {
 }
 
 { #category : 'adding' }
-DdSliderPropertyDescriptor >> addSpecificFieldsTo: aPanel for: aPresenter [ 
-    | safeString |
-    safeString := [ :v | (v isNil or: [ v isString not and: [ v isNumber not ] ]) 
-        ifTrue: [ '' ] ifFalse: [ v asString ] ].
-    
-    labelInput := SpTextInputFieldPresenter new.
-    minInput := SpTextInputFieldPresenter new.
-    maxInput := SpTextInputFieldPresenter new.
-    valueInput := SpTextInputFieldPresenter new.
-    quantumInput := SpTextInputFieldPresenter new.
+DdSliderPropertyDescriptor >> addSpecificFieldsTo: arg1 for: arg2 [
 
-    [ labelInput text: (safeString value: aPresenter label) ] on: Error do: [ ].
-    [ minInput text: (safeString value: aPresenter min) ] on: Error do: [ ].
-    [ maxInput text: (safeString value: aPresenter max) ] on: Error do: [ ].
-    [ valueInput text: (safeString value: aPresenter value) ] on: Error do: [ ].
-    [ quantumInput text: (safeString value: aPresenter quantum) ] on: Error do: [ ].
-
-    aPanel 
-        add: (self rowFor: 'Label' input: labelInput) expand: false;
-        add: (self rowFor: 'Min' input: minInput) expand: false;
-        add: (self rowFor: 'Max' input: maxInput) expand: false;
-        add: (self rowFor: 'Value' input: valueInput) expand: false;
-        add: (self rowFor: 'Quantum' input: quantumInput) expand: false.
+	| tmp1 |
+	tmp1 := [ :arg3 |
+		        (arg3 isNil or: [
+			         arg3 isString not and: [ arg3 isNumber not ] ])
+			        ifTrue: [ '' ]
+			        ifFalse: [ arg3 asString ] ].
+	labelInput := SpTextInputFieldPresenter new.
+	minInput := SpTextInputFieldPresenter new.
+	maxInput := SpTextInputFieldPresenter new.
+	valueInput := SpTextInputFieldPresenter new.
+	quantumInput := SpTextInputFieldPresenter new.
+	[ labelInput text: (tmp1 value: arg2 label) ]
+		on: Error
+		do: [ ].
+	[ minInput text: (tmp1 value: arg2 min) ]
+		on: Error
+		do: [ ].
+	[ maxInput text: (tmp1 value: arg2 max) ]
+		on: Error
+		do: [ ].
+	[ valueInput text: (tmp1 value: arg2 value) ]
+		on: Error
+		do: [ ].
+	[ quantumInput text: (tmp1 value: arg2 quantum) ]
+		on: Error
+		do: [ ].
+	arg1
+		add: (self rowFor: 'Label' input: labelInput) expand: false;
+		add: (self rowFor: 'Min' input: minInput) expand: false;
+		add: (self rowFor: 'Max' input: maxInput) expand: false;
+		add: (self rowFor: 'Value' input: valueInput) expand: false;
+		add: (self rowFor: 'Quantum' input: quantumInput) expand: false
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'collecting' }
 DdSliderPropertyDescriptor >> collectPropertiesWithVarName: varName [ 
     | result |
     result := super collectPropertiesWithVarName: varName.

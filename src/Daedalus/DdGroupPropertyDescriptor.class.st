@@ -66,7 +66,7 @@ DdGroupPropertyDescriptor >> addSpecificFieldsTo: aPanel for: aPresenter [
     self addSelectionFieldsTo: aPanel for: aPresenter.
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'collecting' }
 DdGroupPropertyDescriptor >> collectPropertiesWithVarName: varName [ 
 
     | result |
@@ -92,7 +92,7 @@ DdGroupPropertyDescriptor >> collectPropertiesWithVarName: varName [
     ^ result
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'updating' }
 DdGroupPropertyDescriptor >> onItemsChanged: newItems [ 
     "Hook called when the item collection changes. Empty by default; subclasses update dependent selection UI here."
 ]

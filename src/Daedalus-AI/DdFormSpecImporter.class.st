@@ -1,3 +1,19 @@
+"
+I write a form description into a presenter class. `DdFormSpecLayoutBuilder` produces the `defaultLayout` source; I
+compile it, add the instance variables of the new widgets, and write their props and style into `initializePresenters`
+through the property descriptors. A widget the class already has with the same name and type is kept.
+
+### Hierarchy
+`Object`
+`DdFormSpecImporter` (this is me)
+
+### Instance Variables
+- _targetClass_: `Class` — the presenter class being changed
+- _builder_: `DdFormSpecLayoutBuilder` — the builder that read the description
+
+### Public API
+- `DdFormSpecImporter class>>#importInto:from:` — imports a description into a class
+"
 Class {
 	#name : 'DdFormSpecImporter',
 	#superclass : 'Object',

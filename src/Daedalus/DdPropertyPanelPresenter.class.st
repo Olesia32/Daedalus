@@ -69,7 +69,7 @@ via DdInitializeCodeBuilder, compiles it, applies properties to the live present
 				needsRefresh ifTrue: [ canvas refreshPreview ] ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 DdPropertyPanelPresenter >> currentVarName [
     ^ varNameInput text trim
 ]
@@ -171,7 +171,7 @@ DdPropertyPanelPresenter >> rebuildLayout [
 		updatePresenter
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'updating' }
 DdPropertyPanelPresenter >> syncTarget: aPresenter subPresenter: aSubPresenter [
     targetPresenter := aPresenter.
     subPresenter := aSubPresenter.
@@ -190,7 +190,7 @@ DdPropertyPanelPresenter >> target: aPresenter subPresenter: aSubPresenter onCla
     self rebuildDescriptorPanel
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 DdPropertyPanelPresenter >> varNameForSubPresenter [
 "Walks targetPresenter's inst vars to find the index at which subPresenter is stored, returning the corresponding variable name
 or nil if not found."

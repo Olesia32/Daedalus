@@ -39,7 +39,7 @@ returns the formatted result. Falls back to generateFresh if the method does not
 	^ ast formattedCode
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'translating' }
 DdInitializeCodeBuilder >> generateFresh [ 
 "Returns a minimal initializePresenters source string containing only the super call, used when the method does not yet exist."
 
@@ -50,7 +50,7 @@ DdInitializeCodeBuilder >> generateFresh [
     ^ stream contents
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'initialization' }
 DdInitializeCodeBuilder >> presenterClass: aClass properties: aCollection [ 
 "Stores presenterClass and propertiesList for use during generation."
 

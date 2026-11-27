@@ -1,3 +1,21 @@
+"
+I find the drop target under a point. I walk the layout model from the root, take the deepest container that contains the
+point and can accept the dragged item (not the item itself or one of its descendants), and ask the geometry of that
+container's kind for the index, cell or point.
+
+### Hierarchy
+`Object`
+`DdDropTargetFinder` (this is me)
+
+### Instance Variables
+- _root_: `DdLayoutNode` — the root of the model
+- _rectangleAt_: `BlockClosure` — node path -> its world bounds
+- _gridGeometryAt_: `BlockClosure` — node path -> the `DdGridCellGeometry` of a grid, or nil
+
+### Public API
+- `DdDropTargetFinder class>>#root:rectangles:` — a finder over a model
+- `DdDropTargetFinder>>#targetAt:dragging:` — the `DdDropTarget` under a point, or nil
+"
 Class {
 	#name : 'DdDropTargetFinder',
 	#superclass : 'Object',

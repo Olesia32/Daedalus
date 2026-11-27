@@ -1,3 +1,26 @@
+"
+I turn a form description into the source of a `defaultLayout` method. Phase A checks the structure of the description
+and writes a skeleton with plain add messages; phase B applies layout properties and child constraints through
+`DdLayoutEditor`, so they are checked exactly as in the designer. I choose variable names for the widgets, keeping those
+the class already has and renaming the ones that clash. Every problem is collected with its path, not signalled at once.
+
+### Hierarchy
+`Object`
+`DdFormSpecLayoutBuilder` (this is me)
+
+### Instance Variables
+- _problems_: `OrderedCollection` — problems found in the description
+- _notices_: `OrderedCollection` — things changed on the way (e.g. renamed widgets), told to the user
+- _usedNames_: `Set` — variable names already taken
+- _reservedNames_: `Collection` — names that must not be used (instance variables of the class and its superclasses)
+- _widgets_: `OrderedCollection` — { varName. jsonType. settings. stays } per widget, in document order
+- _existingWidgets_: `Dictionary` — variable name -> JSON type of the widgets the class already has
+- _editor_: `DdLayoutEditor` — the editor of the skeleton in phase B
+
+### Public API
+- `DdFormSpecLayoutBuilder class>>#sourceFor:` — the defaultLayout source for a description
+- `DdFormSpecLayoutBuilder>>#widgets` — the widgets to create, after the source was built
+"
 Class {
 	#name : 'DdFormSpecLayoutBuilder',
 	#superclass : 'Object',

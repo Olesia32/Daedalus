@@ -18,9 +18,9 @@ Class {
 		'selector',
 		'value'
 	],
-	#category : 'Daedalus-Daedalus-Services',
+	#category : 'Daedalus-Daedalus-DataModel',
 	#package : 'Daedalus',
-	#tag : 'Daedalus-Services'
+	#tag : 'Daedalus-DataModel'
 }
 
 { #category : 'operations' }
@@ -39,19 +39,18 @@ DdKeywordProperties >> patchSource: anAst [
 	| matches newNode initNode |
 	matches := OrderedCollection new.
 	anAst body statements do: [ :stmt |
-		(stmt isMessage or: [ stmt isCascade ]) ifTrue: [
-			(stmt isCascade
-				 ifTrue: [ stmt messages ]
-				 ifFalse: [ { stmt } ]) do: [ :msg |
-				(msg receiver isVariable and: [
-					 msg receiver name = varName and: [
-						 msg selector = selector asSymbol ] ]) ifTrue: [
-					matches add: msg ] ] ] ].
+			(stmt isMessage or: [ stmt isCascade ]) ifTrue: [
+					matches addAll: ((stmt isCascade
+							  ifTrue: [ stmt messages ]
+							  ifFalse: [ { stmt } ]) select: [ :msg |
+								 msg receiver isVariable and: [
+									 msg receiver name = varName and: [
+										 msg selector = selector asSymbol ] ] ]) ] ].
 	matches ifNotEmpty: [
-		matches do: [ :msg |
-			msg arguments first replaceWith:
-				(OCParser parseExpression: value printString) ].
-		^ anAst ].
+			matches do: [ :msg |
+					msg arguments first replaceWith:
+						(OCParser parseExpression: value printString) ].
+			^ anAst ].
 	initNode := anAst body statements
 		            detect: [ :stmt |
 		            stmt isAssignment and: [ stmt variable name = varName ] ]
@@ -70,9 +69,9 @@ DdKeywordProperties >> selector [
 ]
 
 { #category : 'accessing' }
-DdKeywordProperties >> selector: anObject [
+DdKeywordProperties >> selector: arg1 [
 
-	selector := anObject
+	selector := arg1
 ]
 
 { #category : 'accessing' }
@@ -82,7 +81,7 @@ DdKeywordProperties >> value1 [
 ]
 
 { #category : 'accessing' }
-DdKeywordProperties >> value: anObject [
+DdKeywordProperties >> value: arg1 [
 
-	value := anObject
+	value := arg1
 ]

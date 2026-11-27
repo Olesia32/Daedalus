@@ -39,7 +39,7 @@ DdCheckboxPropertyDescriptor >> addSpecificFieldsTo: aPanel for: aPresenter [
 	aPanel add: stateCheckbox expand: false
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'collecting' }
 DdCheckboxPropertyDescriptor >> collectPropertiesWithVarName: arg1 [
 	"Collects style properties from super, appends a DdGenericProperties for state:, and prepends a DdTextProperties for the label if present."
 

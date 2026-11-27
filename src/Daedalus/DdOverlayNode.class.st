@@ -1,3 +1,13 @@
+"
+I represent a `SpOverlayLayout` in the model: one main child and any number of overlays placed over it, each aligned
+horizontally and vertically at the start, center or end.
+
+### Hierarchy
+`Object`
+`DdLayoutNode`
+`DdBoxNode`
+`DdOverlayNode` (this is me)
+"
 Class {
 	#name : 'DdOverlayNode',
 	#superclass : 'DdBoxNode',
@@ -8,31 +18,32 @@ Class {
 
 { #category : 'constraints' }
 DdOverlayNode >> addMessageFor: aChild values: aDictionary [
-	"Center is Spec's default, so only start/end are written."
+	"Center is Spec's default, so only start and end are written - as the whole unary message,
+	e.g. hAlignEnd."
 
 	| argument parts |
 	argument := aChild addMessage arguments first.
 	parts := OrderedCollection new.
-	parts addAll: (#( #hAlign #vAlign ) reject: [ :key |
-				 | value |
-				 value := aDictionary at: key.
-				 value = #center ]).
+	#( #hAlign #vAlign ) do: [ :key |
+		| value |
+		value := aDictionary at: key ifAbsent: [ #center ].
+		value = #center ifFalse: [ parts add: key asString , value asString capitalized ] ].
 	parts isEmpty ifTrue: [
-			^ OCMessageNode
-				  receiver: (OCVariableNode named: 'layout')
-				  selector: #addOverlay:
-				  arguments: { argument } ].
+		^ OCMessageNode
+			  receiver: (OCVariableNode named: 'layout')
+			  selector: #addOverlay:
+			  arguments: { argument } ].
 	^ OCMessageNode
 		  receiver: (OCVariableNode named: 'layout')
 		  selector: #addOverlay:withConstraints:
 		  arguments: {
 				  argument.
 				  (DdLayoutNode blockSource: parts) }
+
 ]
 
 { #category : 'resizing' }
 DdOverlayNode >> childResizeHandles [
-"Overlays are placed by alignment, not by size - nothing to drag yet."
 
 	^ #(  )
 ]
@@ -85,14 +96,14 @@ DdOverlayNode >> constraintValuesOf: aChild [
 { #category : 'testing' }
 DdOverlayNode >> hasMainChild [
 
-	^ children anySatisfy: [ :each | each addSelector = #child: ]
+	^ children anySatisfy: [ :arg1 | arg1 addSelector = #child: ]
 ]
 
 { #category : 'testing' }
-DdOverlayNode >> isChildMessage: aMessage [
+DdOverlayNode >> isChildMessage: arg1 [
 
 	^ #( #child: #addOverlay: #addOverlay:withConstraints: ) includes:
-		  aMessage selector
+		  arg1 selector
 ]
 
 { #category : 'labels' }
@@ -108,33 +119,32 @@ DdOverlayNode >> layoutProperties [
 ]
 
 { #category : 'editing' }
-DdOverlayNode >> newAddMessageFor: aNode [
-"The first child becomes the main one (child:), every other one an overlay on top of it.
-An overlay that already has constraints keeps them."
+DdOverlayNode >> newAddMessageFor: arg1 [
 
 	self hasMainChild ifFalse: [
 			^ OCMessageNode
 				  receiver: cascade receiver copy
 				  selector: #child:
-				  arguments: { aNode addMessage arguments first } ].
+				  arguments: { arg1 addMessage arguments first } ].
 	(#( #addOverlay: #addOverlay:withConstraints: ) includes:
-		 aNode addSelector) ifTrue: [
+		 arg1 addSelector) ifTrue: [
 			^ OCMessageNode
 				  receiver: cascade receiver copy
-				  selector: aNode addSelector
-				  arguments: aNode addMessage arguments asArray ].
+				  selector: arg1 addSelector
+				  arguments: arg1 addMessage arguments asArray ].
+	nil.
 	^ OCMessageNode
 		  receiver: cascade receiver copy
 		  selector: #addOverlay:
-		  arguments: { aNode addMessage arguments first }
+		  arguments: { arg1 addMessage arguments first }
 ]
 
 { #category : 'printing' }
-DdOverlayNode >> printOn: aStream [
+DdOverlayNode >> printOn: arg1 [
 
-	aStream nextPutAll: 'Overlay'.
-	propertyMessages do: [ :m |
-			aStream
+	arg1 nextPutAll: 'Overlay'.
+	propertyMessages do: [ :arg2 |
+			arg1
 				space;
-				nextPutAll: m selector ]
+				nextPutAll: arg2 selector ]
 ]

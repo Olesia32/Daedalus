@@ -18,9 +18,9 @@ Class {
 		'label',
 		'key'
 	],
-	#category : 'Daedalus-Daedalus-Services',
+	#category : 'Daedalus-Daedalus-DataModel',
 	#package : 'Daedalus',
-	#tag : 'Daedalus-Services'
+	#tag : 'Daedalus-DataModel'
 }
 
 { #category : 'operations' }

@@ -1,3 +1,11 @@
+"
+I hold the colors of the designer's own overlays (selection frame, drop indicator, container outlines, labels) on my
+class side, so they are defined in one place.
+
+### Hierarchy
+`Object`
+`DdDesignerTheme` (this is me)
+"
 Class {
 	#name : 'DdDesignerTheme',
 	#superclass : 'Object',
@@ -8,21 +16,18 @@ Class {
 
 { #category : 'colors' }
 DdDesignerTheme class >> accent [
-"#7354C7 - violet."
 
 	^ Color r: 0.45 g: 0.33 b: 0.78
 ]
 
 { #category : 'colors' }
 DdDesignerTheme class >> accentSoft [
-"Translucent accent for filled areas (drop target) that must not hide what is underneath."
 
 	^ self accent alpha: 0.18
 ]
 
 { #category : 'colors' }
 DdDesignerTheme class >> drop [
-"#1F9E8A - teal."
 
 	^ Color r: 0.12 g: 0.62 b: 0.54
 ]
@@ -35,7 +40,6 @@ DdDesignerTheme class >> dropSoft [
 
 { #category : 'colors' }
 DdDesignerTheme class >> ink [
-"#2B3039 - almost black with a cool tint."
 
 	^ Color r: 0.17 g: 0.19 b: 0.23
 ]
@@ -54,14 +58,12 @@ DdDesignerTheme class >> outline [
 
 { #category : 'colors' }
 DdDesignerTheme class >> selection [
-"#5473DB - soft indigo."
 
 	^ Color r: 0.33 g: 0.45 b: 0.86
 ]
 
 { #category : 'colors' }
 DdDesignerTheme class >> selectionSoft [
-"Translucent selection color for filled drop targets (empty container, grid cell)."
 
 	^ self selection alpha: 0.18
 ]

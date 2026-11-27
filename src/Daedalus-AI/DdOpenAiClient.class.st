@@ -1,3 +1,12 @@
+"
+I talk to the OpenAI chat completions API and to any server compatible with it (Ollama, LM Studio and others). I build
+the request body, send the bearer key header, and read the text of the answer and the list of available models.
+
+### Hierarchy
+`Object`
+`DdLlmClient`
+`DdOpenAiClient` (this is me)
+"
 Class {
 	#name : 'DdOpenAiClient',
 	#superclass : 'DdLlmClient',

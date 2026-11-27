@@ -1,3 +1,20 @@
+"
+I draw thin outlines over every container of the preview, so the user sees the structure of the layout, and the label of
+the container under the mouse. I lie in the world above the designer window, follow the preview while it moves or scrolls
+and never take part in hit testing.
+
+### Hierarchy
+`Morph`
+`DdContainerOutlinesMorph` (this is me)
+
+### Instance Variables
+- _anchorProvider_: `BlockClosure` — answers the preview morph I follow
+- _entriesProvider_: `BlockClosure` — answers the containers to outline, as rectangle and label
+- _clipProvider_: `BlockClosure` — answers the rectangle outside of which nothing is drawn
+- _lastEntries_: `Collection` — the entries drawn last, to redraw only on a change
+- _hoveredEntry_: `Object` — the container under the mouse
+- _idleSteps_: `Integer` — steps without a live anchor, before I hide
+"
 Class {
 	#name : 'DdContainerOutlinesMorph',
 	#superclass : 'Morph',

@@ -1,3 +1,22 @@
+"
+I know the real geometry of a live grid: where each column and row starts, its size, and the spacing between them, read
+from the grid's morph. From me a point becomes a cell, a cell with a span becomes a rectangle, and a resized rectangle
+becomes the cells it covers.
+
+### Hierarchy
+`Object`
+`DdGridCellGeometry` (this is me)
+
+### Instance Variables
+- _columnStarts_, _columnWidths_: `Array` — the left edge and width of each column
+- _rowStarts_, _rowHeights_: `Array` — the top edge and height of each row
+- _columnSpacing_, _rowSpacing_: `Number` — the gap between columns and between rows
+
+### Public API
+- `DdGridCellGeometry class>>#fromGridMorph:` — the geometry of a live grid
+- `DdGridCellGeometry>>#cellAt:in:` — the cell under a point
+- `DdGridCellGeometry>>#rectangleFor:span:` — the area of a cell with a span
+"
 Class {
 	#name : 'DdGridCellGeometry',
 	#superclass : 'Object',

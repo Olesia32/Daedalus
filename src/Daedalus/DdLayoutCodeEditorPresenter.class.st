@@ -115,7 +115,7 @@ DdLayoutCodeEditorPresenter class >> rootReceiverNameOf: aNode [
 	^ current isVariable ifTrue: [ current name asString ] ifFalse: [ nil ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 DdLayoutCodeEditorPresenter >> classToEdit: aClass [
 "Sets currentClass, configures the editor's behavior context, and loads the current defaultLayout source."
     currentClass := aClass.
@@ -164,7 +164,7 @@ DdLayoutCodeEditorPresenter >> highlightNodeAt: aPath [
 		codeEditor selectionInterval: range ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'highlighting' }
 DdLayoutCodeEditorPresenter >> highlightVarName: aVarName [
 "Finds the line in the editor source that contains aVarName and sets the editor's selection interval to that line."
     
@@ -248,7 +248,7 @@ DdLayoutCodeEditorPresenter >> methodToggle: aSelector pressed: aBoolean [
 	UIManager default defer: [ self syncMethodToggles ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'actions' }
 DdLayoutCodeEditorPresenter >> refreshCode [
 	"Reads defaultLayout source from currentClass and sets it as the editor's text content."
 
@@ -274,7 +274,7 @@ DdLayoutCodeEditorPresenter >> rehighlightSelection [
 	varName ifNotNil: [ self highlightWidgetNamed: varName ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'actions' }
 DdLayoutCodeEditorPresenter >> saveCode [
 "Compiles the editor's current text onto currentClass and triggers a canvas preview refresh via the designer."
 

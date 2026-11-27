@@ -1,3 +1,25 @@
+"
+I represent a container layout in the model of `defaultLayout`, by default a `SpBoxLayout`. I keep the cascade that
+builds the layout in the AST and edit it directly: adding, inserting and removing children changes the add messages of
+the cascade, and layout properties are the other messages sent to it. My subclasses are the other container kinds and
+change which messages count as children and which constraints and properties they offer.
+
+### Hierarchy
+`Object`
+`DdLayoutNode`
+`DdBoxNode` (this is me)
+
+### Instance Variables
+- _cascade_: `OCCascadeNode` — the cascade that builds the layout
+- _factorySelector_: `Symbol` — the message that created the layout, e.g. `#newTopToBottom`
+- _children_: `OrderedCollection` of `DdLayoutNode` — the child nodes in the order of the cascade
+- _propertyMessages_: `OrderedCollection` of `OCMessageNode` — the messages that set layout properties
+
+### Public API
+- `DdBoxNode>>#insertChild:at:` / `#removeChild:` — edit the children and the cascade together
+- `DdBoxNode>>#layoutProperties` — the properties shown in the Layout tab
+- `DdBoxNode>>#constraintPropertiesFor:` — the constraints a child has in me
+"
 Class {
 	#name : 'DdBoxNode',
 	#superclass : 'DdLayoutNode',
@@ -222,7 +244,7 @@ DdBoxNode >> constraintValuesOf: aChild [
 	^ nil
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'labels' }
 DdBoxNode >> displayLabel [
 
 	^ self kindLabel
@@ -299,12 +321,12 @@ DdBoxNode >> isChildMessage: aMessage [
 
 { #category : 'testing' }
 DdBoxNode >> isContainerNode [
+
 	^ true
 ]
 
 { #category : 'testing' }
 DdBoxNode >> isHorizontal [
-"SpBoxLayout new and SpPanedLayout new are vertical."
 
 	^ #( #newLeftToRight #newHorizontal ) includes: factorySelector
 ]

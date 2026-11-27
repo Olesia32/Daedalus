@@ -1,3 +1,13 @@
+"
+I represent a `SpPanedLayout` in the model: two children at most, side by side or one above the other, with a slider
+between them whose position is a layout property. The order of the children is the order of the add messages.
+
+### Hierarchy
+`Object`
+`DdLayoutNode`
+`DdBoxNode`
+`DdPanedNode` (this is me)
+"
 Class {
 	#name : 'DdPanedNode',
 	#superclass : 'DdBoxNode',
@@ -15,13 +25,12 @@ DdPanedNode >> canAcceptChild [
 
 { #category : 'resizing' }
 DdPanedNode >> childResizeHandles [
-"A paned layout sizes its two children with its slider (positionOfSlider:), not per child."
 
 	^ #(  )
 ]
 
 { #category : 'constraints' }
-DdPanedNode >> constraintPropertiesFor: aChild [
+DdPanedNode >> constraintPropertiesFor: arg1 [
 
 	^ #(  )
 ]
@@ -100,20 +109,20 @@ DdPanedNode >> printOn: aStream [
 ]
 
 { #category : 'resizing' }
-DdPanedNode >> resizeHandlesFor: aChild [
-"Only the edge facing the slider: dragging it moves the slider (positionOfSlider:)."
+DdPanedNode >> resizeHandlesFor: arg1 [
 
-	| index |
+	| tmp1 |
 	children size = 2 ifFalse: [ ^ #(  ) ].
-	index := children identityIndexOf: aChild.
-	index = 0 ifTrue: [ ^ #(  ) ].
+	tmp1 := children identityIndexOf: arg1.
+	tmp1 = 0 ifTrue: [ ^ #(  ) ].
+	nil.
 	^ self isHorizontal
 		  ifTrue: [
-				  index = 1
+				  tmp1 = 1
 					  ifTrue: [ #( #right ) ]
 					  ifFalse: [ #( #left ) ] ]
 		  ifFalse: [
-				  index = 1
+				  tmp1 = 1
 					  ifTrue: [ #( #bottom ) ]
 					  ifFalse: [ #( #top ) ] ]
 ]

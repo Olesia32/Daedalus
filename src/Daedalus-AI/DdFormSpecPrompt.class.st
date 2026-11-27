@@ -1,3 +1,18 @@
+"
+I write the text given to the language model. The system instruction is generated from the designer's own model: the
+layout kinds, their properties and their children's constraints come from the layout nodes, the widget types and props
+from `DdFormSpecSchema`. A model therefore always learns the format the importer accepts. I also give a single copyable
+prompt to paste into any chat assistant in a browser.
+
+### Hierarchy
+`Object`
+`DdFormSpecPrompt` (this is me)
+
+### Public API
+- `DdFormSpecPrompt class>>#systemInstruction` — the format, rules and an example answer
+- `DdFormSpecPrompt class>>#requestFor:current:` — the user turn: the request, with the current form when there is one
+- `DdFormSpecPrompt class>>#copyablePromptFor:current:` — both in one text
+"
 Class {
 	#name : 'DdFormSpecPrompt',
 	#superclass : 'Object',

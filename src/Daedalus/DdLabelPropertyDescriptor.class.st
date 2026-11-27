@@ -32,7 +32,7 @@ DdLabelPropertyDescriptor >> addSpecificFieldsTo: aPanel for: aPresenter [
 	aPanel add: (self rowFor: 'Text' input: textInput) expand: false
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'collecting' }
 DdLabelPropertyDescriptor >> collectPropertiesWithVarName: varName [
 	"Collects style properties from super, then prepends a DdTextProperties for the label text if the input is non-empty."
 

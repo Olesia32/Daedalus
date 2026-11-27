@@ -156,7 +156,7 @@ DdCanvasPresenter >> containerOutlineOverlay [
 			yourself ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'event handling' }
 DdCanvasPresenter >> ddOnMouseDown: anEvent [
 	| model result handler |
 	handler := anEvent handler.
@@ -299,7 +299,7 @@ DdCanvasPresenter >> formExtentChanged [
 			do: [ :error | ] ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'selection' }
 DdCanvasPresenter >> heldPresenterAt: aPoint [
 	"Among the presenters held in the root preview's instance variables, the one whose morph
 	is the smallest containing aPoint, or nil."
@@ -320,7 +320,7 @@ DdCanvasPresenter >> heldPresenterAt: aPoint [
 	^ best
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'selection' }
 DdCanvasPresenter >> instVarNameForPresenterInRoot: aPresenter [
 "Returns the instance variable name under which aPresenter is stored in rootPreviewPresenter, or nil if not found."
 
@@ -353,7 +353,7 @@ DdCanvasPresenter >> installClickHooks [
 						w on: #mouseDown send: #ddOnMouseDown: to: self ] ] ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'selection' }
 DdCanvasPresenter >> morphOfHeld: anObject [
 	"The morph shown for an object held in a root variable: the widget of the outermost presenter
 	in its chain of mainPresenters (decorator, library component, inner Spec presenter) that has one."
@@ -372,7 +372,7 @@ DdCanvasPresenter >> morphOfHeld: anObject [
 	^ nil
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'selection' }
 DdCanvasPresenter >> presenterFromMorphWithoutModel: aMorph [
 "Walks up the morph ownership chain from aMorph, searching allPresenters 
 for a presenter whose adapter widget matches. Returns the found presenter or nil."
@@ -405,7 +405,7 @@ DdCanvasPresenter >> reapplyCanvasColors [
 	UIManager default defer: [ self applyCanvasColors ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'updating' }
 DdCanvasPresenter >> rebuildPreview [
 	"A fresh preview instance, laid on the grid surface at its own size."
 
@@ -651,7 +651,7 @@ DdCanvasPresenter >> visibleCanvasRectangle [
 	^ self previewContainerMorph ifNotNil: [ :morph | DdCanvasMap clipRectangleOf: morph ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'private' }
 DdCanvasPresenter >> withoutStyleReset: aBlock [
 	"Runs aBlock with SpNullApplication's reset switched off: it closes every window, the designer
 	included. The switch goes back on only after the current UI cycle, because components finish

@@ -37,7 +37,7 @@ DdComboboxPropertyDescriptor >> addSpecificFieldsTo: aPanel for: aPresenter [
     aPanel add: (self rowFor: 'Selected index' input: selectedIndexInput) expand: false.
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'collecting' }
 DdComboboxPropertyDescriptor >> collectPropertiesWithVarName: varName [ 
     | result |
     result := super collectPropertiesWithVarName: varName.

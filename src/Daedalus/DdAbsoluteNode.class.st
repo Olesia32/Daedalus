@@ -1,3 +1,13 @@
+"
+I represent a `DdAbsoluteLayout` in the layout model. My children are not ordered: each one is placed at a position and,
+optionally, with an extent, so I accept drops at a point and offer all eight resize handles on a child.
+
+### Hierarchy
+`Object`
+`DdLayoutNode`
+`DdBoxNode`
+`DdAbsoluteNode` (this is me)
+"
 Class {
 	#name : 'DdAbsoluteNode',
 	#superclass : 'DdBoxNode',
@@ -13,24 +23,21 @@ DdAbsoluteNode >> acceptsPointDrops [
 ]
 
 { #category : 'constraints' }
-DdAbsoluteNode >> addMessageFor: aChild values: aDictionary [
+DdAbsoluteNode >> addMessageFor: arg1 values: arg2 [
 
-	| position extent arguments |
-	position := aDictionary at: #position.
-	extent := aDictionary at: #extent.
-	arguments := {
-		             aChild addMessage arguments first.
-		             (OCParser parseExpression: position printString) }.
-	extent ifNotNil: [
-			arguments := arguments
-			             , { (OCParser parseExpression: extent printString) } ].
+	| tmp1 tmp2 tmp3 |
+	tmp1 := arg2 at: #position.
+	tmp2 := arg2 at: #extent.
+	tmp3 := {
+		        arg1 addMessage arguments first.
+		        (OCParser parseExpression: tmp1 printString) }.
+	tmp2 ifNotNil: [
+		tmp3 := tmp3 , { (OCParser parseExpression: tmp2 printString) } ].
 	^ OCMessageNode
 		  receiver: (OCVariableNode named: 'layout')
 		  selector:
-		  (extent
-			   ifNil: [ #add:atPoint: ]
-			   ifNotNil: [ #add:atPoint:extent: ])
-		  arguments: arguments
+		  (tmp2 ifNil: [ #add:atPoint: ] ifNotNil: [ #add:atPoint:extent: ])
+		  arguments: tmp3
 ]
 
 { #category : 'testing' }
@@ -45,7 +52,6 @@ DdLayoutEditor>>insertAbsoluteWidget:into:atPoint:extent: instead, once that sli
 
 { #category : 'resizing' }
 DdAbsoluteNode >> childResizeHandles [
-"All eight: the left/top ones move the position (atPoint:) as well as change the extent."
 
 	^ DdResizeHandles allHandleNames
 ]
@@ -59,7 +65,7 @@ layout meaning the way it does in a box - same reasoning as a grid cell."
 ]
 
 { #category : 'constraints' }
-DdAbsoluteNode >> constraintPropertiesFor: aChild [
+DdAbsoluteNode >> constraintPropertiesFor: arg1 [
 
 	^ {
 		  (DdConstraintProperty

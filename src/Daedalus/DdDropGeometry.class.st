@@ -1,3 +1,15 @@
+"
+I compute where an item dropped into an ordered container goes. From the rectangles of the children I find the index the
+dragged item takes and the line where the drop indicator is drawn. All my methods are on the class side.
+
+### Hierarchy
+`Object`
+`DdDropGeometry` (this is me)
+
+### Public API
+- `DdDropGeometry class>>#indexAt:among:horizontal:` — the 1-based position for a point
+- `DdDropGeometry class>>#indicatorAt:among:in:horizontal:` — the rectangle of the indicator line
+"
 Class {
 	#name : 'DdDropGeometry',
 	#superclass : 'Object',
@@ -7,68 +19,60 @@ Class {
 }
 
 { #category : 'geometry' }
-DdDropGeometry class >> boundaryBefore: anIndex among: rectangles horizontal: aBoolean [
-"The coordinate, along the layout direction, of the gap where item number anIndex would go."
+DdDropGeometry class >> boundaryBefore: arg1 among: arg2 horizontal: arg3 [
 
-	| before after |
-	anIndex <= 1 ifTrue: [
-		^ self leadingEdgeOf: rectangles first horizontal: aBoolean ].
-	anIndex > rectangles size ifTrue: [
-		^ self trailingEdgeOf: rectangles last horizontal: aBoolean ].
-	before := self
-		          trailingEdgeOf: (rectangles at: anIndex - 1)
-		          horizontal: aBoolean.
-	after := self
-		         leadingEdgeOf: (rectangles at: anIndex)
-		         horizontal: aBoolean.
-	^ before + after // 2
+	| tmp1 tmp2 |
+	arg1 <= 1 ifTrue: [
+		^ self leadingEdgeOf: arg2 first horizontal: arg3 ].
+	nil.
+	arg1 > arg2 size ifTrue: [
+		^ self trailingEdgeOf: arg2 last horizontal: arg3 ].
+	nil.
+	tmp1 := self trailingEdgeOf: (arg2 at: arg1 - 1) horizontal: arg3.
+	tmp2 := self leadingEdgeOf: (arg2 at: arg1) horizontal: arg3.
+	^ tmp1 + tmp2 // 2
 ]
 
 { #category : 'geometry' }
-DdDropGeometry class >> indexAt: aPoint among: rectangles horizontal: aBoolean [
-	"The 1-based position a dragged item takes among children with these rectangles
-	when dropped at aPoint: after every child whose centre lies before the point."
+DdDropGeometry class >> indexAt: arg1 among: arg2 horizontal: arg3 [
 
-	| coordinate |
-	coordinate := aBoolean
-		              ifTrue: [ aPoint x ]
-		              ifFalse: [ aPoint y ].
-	^ 1 + (rectangles count: [ :each |
-			   (aBoolean
-				    ifTrue: [ each center x ]
-				    ifFalse: [ each center y ]) < coordinate ])
+	| tmp1 |
+	tmp1 := arg3
+		        ifTrue: [ arg1 x ]
+		        ifFalse: [ arg1 y ].
+	^ 1 + (arg2 count: [ :arg4 |
+			   (arg3
+				    ifTrue: [ arg4 center x ]
+				    ifFalse: [ arg4 center y ]) < tmp1 ])
 ]
 
 { #category : 'geometry' }
-DdDropGeometry class >> indicatorAt: anIndex among: rectangles in: containerRectangle horizontal: aBoolean [
-"A thin rectangle marking where the dropped item will go; an empty container is outlined whole."
+DdDropGeometry class >> indicatorAt: arg1 among: arg2 in: arg3 horizontal: arg4 [
 
-	| boundary line |
-	rectangles isEmpty ifTrue: [ ^ containerRectangle insetBy: 3 ].
-	boundary := self
-		            boundaryBefore: anIndex
-		            among: rectangles
-		            horizontal: aBoolean.
-	line := aBoolean
+	| tmp1 tmp2 |
+	arg2 isEmpty ifTrue: [ ^ arg3 insetBy: 3 ].
+	nil.
+	tmp1 := self boundaryBefore: arg1 among: arg2 horizontal: arg4.
+	tmp2 := arg4
 		        ifTrue: [
-				        boundary - 1 @ containerRectangle top corner:
-					        boundary + 1 @ containerRectangle bottom ]
+		        tmp1 - 1 @ arg3 top corner: tmp1 + 1 @ arg3 bottom ]
 		        ifFalse: [
-				        containerRectangle left @ (boundary - 1) corner:
-					        containerRectangle right @ (boundary + 1) ].
-	^ line intersect: containerRectangle
+		        arg3 left @ (tmp1 - 1) corner: arg3 right @ (tmp1 + 1) ].
+	^ tmp2 intersect: arg3
 ]
 
 { #category : 'geometry' }
-DdDropGeometry class >> leadingEdgeOf: aRectangle horizontal: aBoolean [
-	^ aBoolean
-		  ifTrue: [ aRectangle left ]
-		  ifFalse: [ aRectangle top ]
+DdDropGeometry class >> leadingEdgeOf: arg1 horizontal: arg2 [
+
+	^ arg2
+		  ifTrue: [ arg1 left ]
+		  ifFalse: [ arg1 top ]
 ]
 
 { #category : 'geometry' }
-DdDropGeometry class >> trailingEdgeOf: aRectangle horizontal: aBoolean [
-	^ aBoolean
-		  ifTrue: [ aRectangle right ]
-		  ifFalse: [ aRectangle bottom ]
+DdDropGeometry class >> trailingEdgeOf: arg1 horizontal: arg2 [
+
+	^ arg2
+		  ifTrue: [ arg1 right ]
+		  ifFalse: [ arg1 bottom ]
 ]

@@ -1,3 +1,23 @@
+"
+I describe one property of a layout that the Layout tab can edit, e.g. spacing, alignment, homogeneity or the position of
+a paned slider: its label, the kind of value, the selector that sets it (and, for a flag, the one that turns it off) and
+the default. I check values and write the message that sets one.
+
+### Hierarchy
+`Object`
+`DdLayoutProperty` (this is me)
+
+### Instance Variables
+- _label_: `String` — the label shown to the user
+- _kind_: `Symbol` — #number, #flag, #align, #fraction, #slider, #string or #indexList
+- _selector_: `Symbol` — the message that sets the property
+- _offSelector_: `Symbol` — for a flag, the message that turns it off
+- _default_: `Object` — the value when the code says nothing
+
+### Public API
+- `DdLayoutProperty class>>#number:selector:`, `#flag:on:off:default:`, `#alignment:prefix:` and others — one per kind
+- `DdLayoutProperty>>#messageFor:receiver:` — the message that sets a value
+"
 Class {
 	#name : 'DdLayoutProperty',
 	#superclass : 'Object',
@@ -40,13 +60,12 @@ when it differs from aBoolean, Spec's default."
 ]
 
 { #category : 'instance creation' }
-DdLayoutProperty class >> fraction: aLabel selector: aSelector [
-"A number between 0 and 1, e.g. positionOfSlider: 0.3."
+DdLayoutProperty class >> fraction: arg1 selector: arg2 [
 
 	^ self new
-		  setLabel: aLabel
+		  setLabel: arg1
 		  kind: #fraction
-		  selector: aSelector
+		  selector: arg2
 		  offSelector: nil
 		  default: nil
 ]
@@ -65,13 +84,12 @@ column: 2 expand: true. The value is an Array of whole numbers, empty when none.
 ]
 
 { #category : 'instance creation' }
-DdLayoutProperty class >> number: aLabel selector: aSelector [
-"A whole number, e.g. spacing: 4. Absent from the code means Spec's own default."
+DdLayoutProperty class >> number: arg1 selector: arg2 [
 
 	^ self new
-		  setLabel: aLabel
+		  setLabel: arg1
 		  kind: #number
-		  selector: aSelector
+		  selector: arg2
 		  offSelector: nil
 		  default: nil
 ]
@@ -183,9 +201,9 @@ DdLayoutProperty >> offSelector [
 ]
 
 { #category : 'printing' }
-DdLayoutProperty >> printOn: aStream [
+DdLayoutProperty >> printOn: arg1 [
 
-	aStream
+	arg1
 		nextPutAll: 'Property ';
 		nextPutAll: label
 ]
@@ -210,13 +228,13 @@ DdLayoutProperty >> selectors [
 ]
 
 { #category : 'initialization' }
-DdLayoutProperty >> setLabel: aLabel kind: aKind selector: aSelector offSelector: anOffSelector default: aDefault [
+DdLayoutProperty >> setLabel: arg1 kind: arg2 selector: arg3 offSelector: arg4 default: arg5 [
 
-	label := aLabel.
-	kind := aKind.
-	selector := aSelector.
-	offSelector := anOffSelector.
-	default := aDefault
+	label := arg1.
+	kind := arg2.
+	selector := arg3.
+	offSelector := arg4.
+	default := arg5
 ]
 
 { #category : 'code' }

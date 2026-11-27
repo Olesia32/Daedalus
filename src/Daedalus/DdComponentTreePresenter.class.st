@@ -1,3 +1,27 @@
+"
+I am the component tree of the designer. I show the layout model of the edited class as a tree and let the user select,
+move, delete and wrap nodes and add containers. Each action goes through `DdLayoutEditor` and recompiles `defaultLayout`;
+the designer is told about the change and about the selection through blocks.
+
+### Hierarchy
+`SpPresenter`
+`DdComponentTreePresenter` (this is me)
+
+### Instance Variables
+- _treePresenter_: `SpTreePresenter` — the tree of layout nodes
+- _presenterClass_: `Class` — the class being designed
+- _rootNode_: `DdLayoutNode` — the root of the current model
+- _refreshButton_, _upButton_, _downButton_, _deleteButton_, _wrapButton_, _addContainerButton_: `SpButtonPresenter` — the tree actions
+- _kindList_: `SpDropListPresenter` — the container kind to add or wrap with
+- _notifier_: `BlockClosure` — receives messages meant for the user
+- _changeAction_: `BlockClosure` — called after the class was recompiled
+- _selectionAction_: `BlockClosure` — called with the selected node
+
+### Public API
+- `DdComponentTreePresenter class>>#onClass:` — a tree for a presenter class
+- `DdComponentTreePresenter>>#selectNodeAtPath:` — selects a node from the canvas
+- `DdComponentTreePresenter>>#moveNodeAt:into:at:` and its grid and absolute variants — moves done by dragging
+"
 Class {
 	#name : 'DdComponentTreePresenter',
 	#superclass : 'SpPresenter',

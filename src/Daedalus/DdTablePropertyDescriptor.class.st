@@ -127,7 +127,7 @@ DdTablePropertyDescriptor >> collectPropertiesWithVarName: varName [
 	^ result
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 DdTablePropertyDescriptor >> itemDisplayBlock [ 
     ^ [ :item |
         item isDictionary
@@ -137,7 +137,7 @@ DdTablePropertyDescriptor >> itemDisplayBlock [
             ifFalse: [ item printString ] ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'actions' }
 DdTablePropertyDescriptor >> loadFromFile [ 
     | ref lines headers items |
     [

@@ -1,3 +1,15 @@
+"
+I lie over the visible part of the preview and catch its mouse clicks, so the widgets of the edited form do not react
+to them while it is designed: a click selects a widget on the canvas instead. The mouse wheel is passed on to the
+scroll pane under the preview.
+
+### Hierarchy
+`Morph`
+`DdInputShieldMorph` (this is me)
+
+### Instance Variables
+- _canvas_: `DdCanvasPresenter` — the canvas that handles the clicks
+"
 Class {
 	#name : 'DdInputShieldMorph',
 	#superclass : 'Morph',

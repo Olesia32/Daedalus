@@ -19,7 +19,7 @@ Class {
 	#tag : 'Daedalus-DataModel'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'instance creation' }
 DdPropertyDescriptor class >> forPresenter: aPresenter [
 	"Factory. aPresenter may be wrapped several times over (a PresenterDecorator around a library
 	component that itself has a mainPresenter): the whole chain of mainPresenters is collected,
@@ -70,14 +70,14 @@ DdPropertyDescriptor class >> forPresenter: aPresenter [
 	^ nil
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'building' }
 DdPropertyDescriptor >> buildPanelFor: aPresenter [
 	"Abstract. Subclasses build and return a SpPresenter populated with property input fields for the given presenter."
 
 	^ self subclassResponsibility
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'collecting' }
 DdPropertyDescriptor >> collectPropertiesWithVarName: varName [
 	"Abstract. Subclasses read their input fields and return a collection of DdPresenterProperties ready to patch and compile."
 

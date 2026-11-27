@@ -1,3 +1,18 @@
+"
+I define the JSON format of form descriptions on my class side: the layout kinds and the node classes behind them, their
+directions and child limits, the widget types with their props and the style properties every widget has. The exporter,
+the layout builder, the importer and the prompt all read the format from me, so it is described in one place.
+
+### Hierarchy
+`Object`
+`DdFormSpecSchema` (this is me)
+
+### Public API
+- `DdFormSpecSchema class>>#kindOf:` — the JSON layout kind of a layout node
+- `DdFormSpecSchema class>>#widgetProperties` — JSON widget type -> its props
+- `DdFormSpecSchema class>>#typeOfClassNamed:` — the JSON widget type of a presenter class
+- `DdFormSpecSchema class>>#jsonKeyFor:` / `#jsonValue:` — a layout property and its value as JSON has them
+"
 Class {
 	#name : 'DdFormSpecSchema',
 	#superclass : 'Object',

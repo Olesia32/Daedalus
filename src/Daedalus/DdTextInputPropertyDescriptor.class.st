@@ -24,16 +24,23 @@ Class {
 }
 
 { #category : 'adding' }
-DdTextInputPropertyDescriptor >> addSpecificFieldsTo: aPanel for: aPresenter [ 
-    contentInput := SpTextInputFieldPresenter new.
-    placeholderInput := SpTextInputFieldPresenter new.
-    [ contentInput text: aPresenter text ] on: Error do: [ ].
-    [ placeholderInput text: aPresenter placeholder ] on: Error do: [ ].
-    aPanel add: (self rowFor: 'Text' input: contentInput ) expand: false.
-    aPanel add: (self rowFor: 'Placeholder' input: placeholderInput) expand: false
+DdTextInputPropertyDescriptor >> addSpecificFieldsTo: arg1 for: arg2 [
+
+	contentInput := SpTextInputFieldPresenter new.
+	placeholderInput := SpTextInputFieldPresenter new.
+	[ contentInput text: arg2 text ]
+		on: Error
+		do: [ ].
+	[ placeholderInput text: arg2 placeholder ]
+		on: Error
+		do: [ ].
+	arg1
+		add: (self rowFor: 'Text' input: contentInput) expand: false;
+		add: (self rowFor: 'Placeholder' input: placeholderInput)
+		expand: false
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'collecting' }
 DdTextInputPropertyDescriptor >> collectPropertiesWithVarName: varName [ 
     | result |
     result := super collectPropertiesWithVarName: varName.

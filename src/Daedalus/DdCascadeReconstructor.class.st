@@ -1,3 +1,20 @@
+"
+I turn a flattened `defaultLayout` back into a nested expression. Code written one message per statement (a variable per
+layout, then `box add: x` statements, as a decompiler or a person might write it) is folded into the single cascade
+expression the layout parser understands. When the method has any other shape I answer nil and the source is used as it is.
+
+### Hierarchy
+`Object`
+`DdCascadeReconstructor` (this is me)
+
+### Instance Variables
+- _receivers_: `Dictionary` — variable name -> the source of the expression assigned to it
+- _messageLists_: `Dictionary` — variable name -> the messages later sent to it
+- _failed_: `Boolean` — true once a statement could not be folded
+
+### Public API
+- `DdCascadeReconstructor class>>#reconstructedRootSourceFor:` — the nested expression for a method node, or nil
+"
 Class {
 	#name : 'DdCascadeReconstructor',
 	#superclass : 'Object',
@@ -6,9 +23,9 @@ Class {
 		'messageLists',
 		'failed'
 	],
-	#category : 'Daedalus-Daedalus-LayoutModel',
+	#category : 'Daedalus-Daedalus-Services',
 	#package : 'Daedalus',
-	#tag : 'Daedalus-LayoutModel'
+	#tag : 'Daedalus-Services'
 }
 
 { #category : 'reconstructing' }

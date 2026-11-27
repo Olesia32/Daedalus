@@ -1,3 +1,27 @@
+"
+I describe a language model provider the settings can offer: its id and label, the client class that talks to it, the
+default base URL and model, the environment variable its key may come from, and how requests are made (JSON mode,
+temperature). The known providers are listed on my class side.
+
+### Hierarchy
+`Object`
+`DdLlmProvider` (this is me)
+
+### Instance Variables
+- _id_: `Symbol` — the key under which settings are stored
+- _label_: `String` — the name shown to the user
+- _clientClassName_: `Symbol` — the `DdLlmClient` subclass to use
+- _baseUrl_: `String` — the default server address
+- _defaultModel_: `String` — the model used until the user picks one
+- _keyVariable_: `String` — the environment variable of the key, or nil
+- _keyRequired_: `Boolean` — false for a local server such as Ollama
+- _jsonMode_: `Boolean` — whether JSON output is asked for
+- _temperature_: `Number` — sent with each request, or nil for the model's default
+
+### Public API
+- `DdLlmProvider class>>#all` — the known providers
+- `DdLlmProvider class>>#named:` — a provider by its id
+"
 Class {
 	#name : 'DdLlmProvider',
 	#superclass : 'Object',

@@ -21,7 +21,7 @@ Class {
 	#tag : 'Daedalus-DataModel'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'building' }
 DdProgressBarPropertyDescriptor >> buildPanelFor: arg1 [
 
 	| tmp1 |
@@ -36,7 +36,7 @@ DdProgressBarPropertyDescriptor >> buildPanelFor: arg1 [
 	^ tmp1
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'collecting' }
 DdProgressBarPropertyDescriptor >> collectPropertiesWithVarName: arg1 [
 
 	| tmp1 |

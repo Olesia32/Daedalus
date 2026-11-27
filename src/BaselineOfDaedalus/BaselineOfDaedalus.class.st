@@ -1,3 +1,20 @@
+"
+I am the Metacello baseline of Daedalus. I load the core packages together with their dependency SpecComponentsLibrary,
+and the tests in Daedalus-Tests. After loading I patch `SpNullApplication` so the designer can rebuild its preview without
+Spec closing every window.
+
+### Groups
+- 'Core' — Daedalus-AbsoluteLayout and Daedalus
+- 'Tests' — Daedalus-Tests
+- 'default' — both
+
+### Hierarchy
+`BaselineOf`
+`BaselineOfDaedalus` (this is me)
+
+### Public API
+- `BaselineOfDaedalus>>#baseline:` — declares the packages, their dependencies and the load groups
+"
 Class {
 	#name : 'BaselineOfDaedalus',
 	#superclass : 'BaselineOf',
@@ -6,22 +23,31 @@ Class {
 }
 
 { #category : 'baselines' }
-BaselineOfDaedalus >> baseline: spec [ 
+BaselineOfDaedalus >> baseline: spec [
+ 
 	<baseline>
 	spec for: #common do: [
 		spec
 			baseline: 'SpecComponentsLibrary'
 			with: [ spec repository: 'github://Olesia32/pharo-spec-components/src' ].
- 
+
 		spec
 			package: 'Daedalus-AbsoluteLayout';
 			package: 'Daedalus'
-			with: [ spec requires: #( 'SpecComponentsLibrary' 'Daedalus-AbsoluteLayout' ) ].
- 
+			with: [ spec requires: #( 'SpecComponentsLibrary' 'Daedalus-AbsoluteLayout' ) ];
+			package: 'Daedalus-Tests'
+			with: [ spec requires: #( 'Daedalus' ) ].
+
+		spec
+			group: 'Core' with: #( 'Daedalus-AbsoluteLayout' 'Daedalus' );
+			group: 'Tests' with: #( 'Daedalus-Tests' );
+			group: 'default' with: #( 'Core' 'Tests' ).
+
 		spec postLoadDoIt: #patchSpNullApplication ]
+
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'actions' }
 BaselineOfDaedalus >> patchSpNullApplication [ 
  
 	(SpNullApplication classVarNames includes: #SkipReset) ifFalse: [

@@ -1,3 +1,23 @@
+"
+I link the layout model to the live preview: for every node path I keep the morph that shows it, found by walking the
+built presenter and its layouts alongside the model. From me the canvas learns the bounds of a node, which node is under
+the pointer and where a dragged item would be dropped.
+
+### Hierarchy
+`Object`
+`DdCanvasMap` (this is me)
+
+### Instance Variables
+- _root_: `DdLayoutNode` — the root of the layout model
+- _morphs_: `Dictionary` — node path -> its morph
+- _complete_: `Boolean` — false when the live layout did not match the model, so some nodes have no morph
+
+### Public API
+- `DdCanvasMap class>>#presenter:model:` — a map of a built presenter
+- `DdCanvasMap>>#boundsAt:` — the world bounds of a node
+- `DdCanvasMap>>#nodeAtPoint:` — the deepest node under a point
+- `DdCanvasMap>>#dropTargetAt:dragging:` — the drop target under a point
+"
 Class {
 	#name : 'DdCanvasMap',
 	#superclass : 'Object',
@@ -29,28 +49,28 @@ DdCanvasMap class >> clipRectangleOf: aMorph [
 ]
 
 { #category : 'instance creation' }
-DdCanvasMap class >> presenter: aPresenter model: aRootNode [
-"Maps every node of the layout model to the morph the preview built for it. The two trees
-are parallel: the model is parsed from the same code that produced the live layout objects."
+DdCanvasMap class >> presenter: arg1 model: arg2 [
 
-	^ self new buildFrom: aPresenter model: aRootNode
+	^ self new buildFrom: arg1 model: arg2
 ]
 
 { #category : 'accessing' }
-DdCanvasMap >> boundsAt: aPath [
-	"Bounds of the node's morph in world coordinates, or nil."
+DdCanvasMap >> boundsAt: arg1 [
 
-	^ (self morphAt: aPath) ifNotNil: [ :morph | morph boundsInWorld ]
+	| tmp1 tmp3 |
+	tmp3 := tmp1 := self morphAt: arg1.
+	^ tmp3 ifNotNil: [ tmp1 boundsInWorld ]
 ]
 
 { #category : 'building' }
-DdCanvasMap >> buildFrom: aPresenter model: aRootNode [
-	root := aRootNode.
-	aRootNode ifNil: [ ^ self ].
-	aPresenter layout isSpLayout ifFalse: [
+DdCanvasMap >> buildFrom: arg1 model: arg2 [
+
+	root := arg2.
+	arg2 ifNil: [ ^ self ] ifNotNil: [ arg2 ].
+	arg1 layout isSpLayout ifFalse: [
 			complete := false.
 			^ self ].
-	self mapNode: aRootNode to: aPresenter layout at: #(  )
+	self mapNode: arg2 to: arg1 layout at: #(  )
 ]
 
 { #category : 'finding' }
@@ -73,31 +93,30 @@ DdCanvasMap >> finder [
 
 { #category : 'debugging' }
 DdCanvasMap >> flash [
-"Outlines every mapped morph for three seconds: containers blue, widgets green."
 
-	| frames |
-	frames := OrderedCollection new.
-	morphs keysAndValuesDo: [ :path :morph |
-			morph ifNotNil: [
-					| frame |
-					frame := BorderedMorph new.
-					frame
+	| tmp1 |
+	tmp1 := OrderedCollection new.
+	morphs keysAndValuesDo: [ :arg1 :arg2 |
+			| tmp2 |
+			arg2 ifNotNil: [
+					tmp2 := BorderedMorph new.
+					tmp2
 						color: Color transparent;
-						borderColor: ((root nodeAtPath: path) isContainerNode
+						borderColor: ((root nodeAtPath: arg1) isContainerNode
 								 ifTrue: [ Color blue ]
 								 ifFalse: [ Color green ]);
-						borderWidth: 1.
-					frame openInWorld.
-					frame bounds: morph boundsInWorld.
-					frames add: frame ] ].
+						borderWidth: 1;
+						openInWorld;
+						bounds: arg2 boundsInWorld.
+					tmp1 add: tmp2 ] ].
 	[
 		(Delay forSeconds: 3) wait.
-		UIManager default defer: [ frames do: [ :each | each delete ] ] ]
-		fork
+		UIManager default defer: [ tmp1 do: [ :arg3 | arg3 delete ] ] ] fork
 ]
 
 { #category : 'initialization' }
 DdCanvasMap >> initialize [
+
 	super initialize.
 	morphs := Dictionary new.
 	complete := true
@@ -105,7 +124,6 @@ DdCanvasMap >> initialize [
 
 { #category : 'accessing' }
 DdCanvasMap >> isComplete [
-	"False when the live layout did not match the model, so some nodes have no morph."
 
 	^ complete
 ]
@@ -159,17 +177,18 @@ DdCanvasMap >> mapNode: aNode to: aLiveItem at: aPath [
 ]
 
 { #category : 'accessing' }
-DdCanvasMap >> morphAt: aPath [
-	^ morphs at: aPath ifAbsent: [ nil ]
+DdCanvasMap >> morphAt: arg1 [
+
+	^ morphs at: arg1 ifAbsent: [ ]
 ]
 
 { #category : 'building' }
-DdCanvasMap >> morphOf: aLiveItem [
-	"A layout has its own panel morph; a presenter its widget. Names not yet resolved have neither."
+DdCanvasMap >> morphOf: arg1 [
 
-	(aLiveItem isSpLayout or: [ aLiveItem respondsTo: #adapter ])
-		ifFalse: [ ^ nil ].
-	^ aLiveItem adapter ifNotNil: [ :anAdapter | anAdapter widget ]
+	| tmp1 tmp3 |
+	(arg1 isSpLayout or: [ arg1 respondsTo: #adapter ]) ifFalse: [ ^ nil ].
+	tmp3 := tmp1 := arg1 adapter.
+	^ tmp3 ifNotNil: [ tmp1 widget ]
 ]
 
 { #category : 'finding' }

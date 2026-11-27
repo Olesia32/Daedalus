@@ -1,3 +1,22 @@
+"
+I am the abstract client of a language model provider. I hold the provider, key, model and base URL, check that they are
+set before a request, and send HTTP requests whose answer is read from JSON; an error answer becomes a `DdAiError` with
+the provider's own message. My subclasses build the request body and read the reply in their API's format.
+
+### Hierarchy
+`Object`
+`DdLlmClient` (this is me)
+
+### Instance Variables
+- _provider_: `DdLlmProvider` — the provider I talk to
+- _apiKey_: `String` — the key, or nil for a provider that runs without one
+- _model_: `String` — the model name
+- _baseUrl_: `String` — the server address
+
+### Public API
+- `DdLlmClient>>#answerTo:system:` — the model's answer to a conversation (role -> text associations, oldest first)
+- `DdLlmClient>>#modelNames` — the models the provider offers
+"
 Class {
 	#name : 'DdLlmClient',
 	#superclass : 'Object',

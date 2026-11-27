@@ -1,3 +1,20 @@
+"
+I turn the form of a presenter class into a form description: a Dictionary ready for STONJSON in the format of
+`DdFormSpecSchema`. I read the layout tree from `defaultLayout` and the widgets, their props and style from
+`initializePresenters`. Code I cannot express in the format is kept word for word, so an import writes it back.
+The description is what the language model sees when it is asked to change an existing form.
+
+### Hierarchy
+`Object`
+`DdFormSpecExporter` (this is me)
+
+### Instance Variables
+- _editor_: `DdLayoutEditor` — the parsed layout of the class
+- _widgets_: `Dictionary` — variable name -> its type, props and style
+
+### Public API
+- `DdFormSpecExporter class>>#descriptionOf:` — the description of a presenter class
+"
 Class {
 	#name : 'DdFormSpecExporter',
 	#superclass : 'Object',

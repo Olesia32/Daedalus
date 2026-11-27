@@ -1,3 +1,16 @@
+"
+I find the grid cell under a point when only the bounds of the grid's children are known, not the real column and row
+edges. A point in the strip at the far edge of the last column or row means a new column or row. All my methods are on
+the class side.
+
+### Hierarchy
+`Object`
+`DdGridGeometry` (this is me)
+
+### Public API
+- `DdGridGeometry class>>#cellAt:entries:in:` — the cell and the rectangle to highlight
+- `DdGridGeometry class>>#entryCovering:in:` — the child that takes a cell, spans included
+"
 Class {
 	#name : 'DdGridGeometry',
 	#superclass : 'Object',

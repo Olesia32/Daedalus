@@ -14,7 +14,7 @@ Class {
 	#tag : 'Daedalus-Services'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'renaming' }
 DdRenameVarService >> renameIn: aClass from: anOldName to: aNewName [ 
 "Renames anOldName to aNewName in aClass via RBRenameInstanceVariableRefactoring, skipping silently if the old
 name is absent or the new name already exists."

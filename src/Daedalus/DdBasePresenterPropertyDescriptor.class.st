@@ -38,10 +38,12 @@ Class {
 }
 
 { #category : 'adding' }
-DdBasePresenterPropertyDescriptor >> addSpecificFieldsTo: aPanel for: aPresenter [
+DdBasePresenterPropertyDescriptor >> addSpecificFieldsTo: arg1 for: arg2 [
+
+	
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'building' }
 DdBasePresenterPropertyDescriptor >> buildPanelFor: aPresenter [
 "Builds and returns a presenter containing only the widget-specific fields by calling addSpecificFieldsTo:for: on a fresh layout."
 	| specificLayout |
@@ -54,7 +56,7 @@ DdBasePresenterPropertyDescriptor >> buildPanelFor: aPresenter [
 		  yourself
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'building' }
 DdBasePresenterPropertyDescriptor >> buildStylePanelFor: aPresenter [
 "Builds and returns a presenter with all common style fields (font size, colors, border, bold, italic, width, height)."
 
@@ -80,7 +82,7 @@ DdBasePresenterPropertyDescriptor >> buildStylePanelFor: aPresenter [
 		  yourself
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'collecting' }
 DdBasePresenterPropertyDescriptor >> collectPropertiesWithVarName: varName [
 	"Reads all style fields and returns a collection of DdGenericProperties and DdUnaryProperties, one per filled field."
 
@@ -184,7 +186,7 @@ properties degrade gracefully."
 		do: [ ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'private' }
 DdBasePresenterPropertyDescriptor >> rowFor: arg1 input: arg2 [
 "Returns a left-to-right row layout with a fixed-width label and an input field, used to build uniform property rows."
 

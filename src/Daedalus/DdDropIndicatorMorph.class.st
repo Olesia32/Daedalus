@@ -1,3 +1,14 @@
+"
+I show where a dragged item would be dropped: a line between two children, or a rectangle over a grid cell or a point
+in an absolute layout. I am a ghost: I never take part in hit testing, so events reach the widgets under me.
+
+### Hierarchy
+`Morph`
+`DdDropIndicatorMorph` (this is me)
+
+### Instance Variables
+- _indicatorRect_: `Rectangle` — the area shown, or nil when hidden
+"
 Class {
 	#name : 'DdDropIndicatorMorph',
 	#superclass : 'Morph',
@@ -22,42 +33,36 @@ DdDropIndicatorMorph >> containsPoint: aPoint event: anEvent [
 ]
 
 { #category : 'drawing' }
-DdDropIndicatorMorph >> drawLine: aRectangle on: aCanvas [
-"3px line through the middle of aRectangle, with a round cap at each end."
+DdDropIndicatorMorph >> drawLine: arg1 on: arg2 [
 
-	| color center line ends |
-	color := DdDesignerTheme selection.
-	center := aRectangle center.
-	aRectangle width >= aRectangle height
+	| tmp1 tmp2 tmp3 tmp4 |
+	tmp1 := DdDesignerTheme selection.
+	tmp2 := arg1 center.
+	arg1 width >= arg1 height
 		ifTrue: [
-				line := aRectangle left @ (center y - 1) corner:
-					        aRectangle right @ (center y + 2).
-				ends := {
-					        (aRectangle left @ center y).
-					        (aRectangle right @ center y) } ]
+				tmp3 := arg1 left @ (tmp2 y - 1) corner: arg1 right @ (tmp2 y + 2).
+				tmp4 := {
+					        (arg1 left @ tmp2 y).
+					        (arg1 right @ tmp2 y) } ]
 		ifFalse: [
-				line := center x - 1 @ aRectangle top corner:
-					        center x + 2 @ aRectangle bottom.
-				ends := {
-					        (center x @ aRectangle top).
-					        (center x @ aRectangle bottom) } ].
-	aCanvas fillRectangle: line color: color.
-	ends do: [ :each |
-		aCanvas fillOval: (each - 4 extent: 9 @ 9) color: color ]
+				tmp3 := tmp2 x - 1 @ arg1 top corner: tmp2 x + 2 @ arg1 bottom.
+				tmp4 := {
+					        (tmp2 x @ arg1 top).
+					        (tmp2 x @ arg1 bottom) } ].
+	arg2 fillRectangle: tmp3 color: tmp1.
+	tmp4 do: [ :arg3 |
+		arg2 fillOval: (arg3 - 4 extent: 9 @ 9) color: tmp1 ]
 ]
 
 { #category : 'drawing' }
-DdDropIndicatorMorph >> drawOn: aCanvas [
-"An insertion point between siblings is a line; an empty container, a grid cell or an absolute
-position is a tinted area with a crisp edge."
+DdDropIndicatorMorph >> drawOn: arg1 [
 
-	indicatorRect ifNil: [ ^ self ].
+	indicatorRect ifNil: [ ^ self ] ifNotNil: [ indicatorRect ].
 	(self isLine: indicatorRect) ifTrue: [
-		^ self drawLine: indicatorRect on: aCanvas ].
-	aCanvas
-		fillRectangle: indicatorRect
-		color: DdDesignerTheme selectionSoft.
-	aCanvas
+		^ self drawLine: indicatorRect on: arg1 ].
+	nil.
+	arg1
+		fillRectangle: indicatorRect color: DdDesignerTheme selectionSoft;
 		frameRectangle: indicatorRect
 		width: 2
 		color: DdDesignerTheme selection
@@ -72,25 +77,25 @@ DdDropIndicatorMorph >> hideIndicator [
 DdDropIndicatorMorph >> initialize [
 
 	super initialize.
-	self color: Color transparent.
-	self visible: false
+	self
+		color: Color transparent;
+		visible: false
 ]
 
 { #category : 'testing' }
-DdDropIndicatorMorph >> isLine: aRectangle [
+DdDropIndicatorMorph >> isLine: arg1 [
 
-	^ (aRectangle width min: aRectangle height) <= 4
+	^ (arg1 width min: arg1 height) <= 4
 ]
 
 { #category : 'actions' }
-DdDropIndicatorMorph >> showAt: aRectangle [
-"aRectangle is what the drop geometry computed. A thin insertion line gets a few extra pixels of
-morph around it, so the round caps are not clipped."
+DdDropIndicatorMorph >> showAt: arg1 [
 
-	indicatorRect := aRectangle.
-	self bounds: ((self isLine: aRectangle)
-			 ifTrue: [ aRectangle expandBy: 5 ]
-			 ifFalse: [ aRectangle ]).
-	self changed.
+	indicatorRect := arg1.
+	self
+		bounds: ((self isLine: arg1)
+				 ifTrue: [ arg1 expandBy: 5 ]
+				 ifFalse: [ arg1 ]);
+		changed.
 	self visible ifFalse: [ self visible: true ]
 ]

@@ -18,9 +18,9 @@ Class {
 		'oppositeSelector',
 		'state'
 	],
-	#category : 'Daedalus-Daedalus-Services',
+	#category : 'Daedalus-Daedalus-DataModel',
 	#package : 'Daedalus',
-	#tag : 'Daedalus-Services'
+	#tag : 'Daedalus-DataModel'
 }
 
 { #category : 'accessing' }

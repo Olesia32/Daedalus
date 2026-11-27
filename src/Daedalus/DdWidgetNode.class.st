@@ -1,3 +1,15 @@
+"
+I represent a widget in the layout model: a presenter held in an instance variable of the edited class and added to a
+layout by that variable, e.g. `add: submitButton`. I am always a leaf.
+
+### Hierarchy
+`Object`
+`DdLayoutNode`
+`DdWidgetNode` (this is me)
+
+### Public API
+- `DdWidgetNode>>#varName` — the name of the instance variable
+"
 Class {
 	#name : 'DdWidgetNode',
 	#superclass : 'DdLayoutNode',

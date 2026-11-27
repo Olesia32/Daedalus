@@ -26,7 +26,7 @@ Class {
 	#tag : 'Daedalus-UI'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'initialization' }
 DdWidgetPalettePresenter >> connectFilter [
 "Wires the filter input so that typing narrows the list to descriptors whose label contains the typed substring
 case-insensitively."

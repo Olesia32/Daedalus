@@ -1,3 +1,12 @@
+"
+I represent a `SpFrameLayout` in the model: a container with a title and one child at most, which fills it.
+
+### Hierarchy
+`Object`
+`DdLayoutNode`
+`DdBoxNode`
+`DdFrameNode` (this is me)
+"
 Class {
 	#name : 'DdFrameNode',
 	#superclass : 'DdBoxNode',

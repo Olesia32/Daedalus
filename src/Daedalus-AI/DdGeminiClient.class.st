@@ -1,3 +1,12 @@
+"
+I talk to the Google Gemini API. I build the generateContent request in JSON mode, send the API key header, and read the
+text of the answer, the provider's error messages and the list of available models.
+
+### Hierarchy
+`Object`
+`DdLlmClient`
+`DdGeminiClient` (this is me)
+"
 Class {
 	#name : 'DdGeminiClient',
 	#superclass : 'DdLlmClient',

@@ -17,8 +17,36 @@ ManifestDaedalus class >> ruleBadMessageRule2V1FalsePositive [
 ]
 
 { #category : 'code-critics' }
+ManifestDaedalus class >> ruleCollectionProtocolRuleV1FalsePositive [
+
+	<ignoreForCoverage>
+	^ #(#(#(#RGMethodDefinition #(#DdKeywordProperties #patchSource: #false)) #'2026-11-23T14:31:14.788+02:00') )
+]
+
+{ #category : 'code-critics' }
 ManifestDaedalus class >> ruleEmptyExceptionHandlerRuleV1FalsePositive [
 
 	<ignoreForCoverage>
 	^ #(#(#(#RGMethodDefinition #(#DdLabelPropertyDescriptor #addSpecificFieldsTo:for: #false)) #'2026-05-17T12:49:04.284+03:00') #(#(#RGMethodDefinition #(#DdCheckboxGroupPropertyDescriptor #rebuildSelectionCheckboxes #false)) #'2026-05-17T14:32:56.327+03:00') )
+]
+
+{ #category : 'code-critics' }
+ManifestDaedalus class >> ruleStringConcatenationRuleV1FalsePositive [
+
+	<ignoreForCoverage>
+	^ #(#(#(#RGMethodDefinition #(#DdCanvasMap #mapNode:to:at: #false)) #'2026-11-24T15:58:05.949+02:00') )
+]
+
+{ #category : 'code-critics' }
+ManifestDaedalus class >> ruleTempsReadBeforeWrittenRuleV1FalsePositive [
+
+	<ignoreForCoverage>
+	^ #(#(#(#RGMethodDefinition #(#DdCanvasPresenter #heldPresenterAt: #false)) #'2026-11-24T14:34:27.347+02:00') )
+]
+
+{ #category : 'code-critics' }
+ManifestDaedalus class >> ruleUnclassifiedMethodsRuleV1FalsePositive [
+
+	<ignoreForCoverage>
+	^ #(#(#(#RGMethodDefinition #(#DdCanvasPresenter #heldPresenterAt: #false)) #'2026-11-24T14:34:30.658+02:00') )
 ]

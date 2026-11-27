@@ -32,17 +32,14 @@ DdAddWidgetService >> addInstVar: varName [
 ]
 
 { #category : 'accessing' }
-DdAddWidgetService >> addVariableFor: aDescriptor [
-	"Like addWidget:, but only the instance variable and its initialisation: where the widget goes
-	in defaultLayout is decided by the caller. Answers the variable name."
+DdAddWidgetService >> addVariableFor: arg1 [
 
-	| varName |
-	varName := self generateVarNameFor: aDescriptor.
-	self addInstVar: varName.
+	| tmp1 |
+	tmp1 := self generateVarNameFor: arg1.
 	self
-		patchInitializePresenters: varName
-		initExpression: aDescriptor initExpression.
-	^ varName
+		addInstVar: tmp1;
+		patchInitializePresenters: tmp1 initExpression: arg1 initExpression.
+	^ tmp1
 ]
 
 { #category : 'accessing' }

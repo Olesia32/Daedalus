@@ -1,3 +1,15 @@
+"
+I represent a part of `defaultLayout` the designer does not understand, e.g. a layout built by another method. I keep its
+expression as it is, so it survives every edit, and show its source in the component tree.
+
+### Hierarchy
+`Object`
+`DdLayoutNode`
+`DdOpaqueNode` (this is me)
+
+### Instance Variables
+- _expression_: `OCProgramNode` — the expression as parsed
+"
 Class {
 	#name : 'DdOpaqueNode',
 	#superclass : 'DdLayoutNode',

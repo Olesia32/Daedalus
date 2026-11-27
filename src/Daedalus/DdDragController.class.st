@@ -1,3 +1,28 @@
+"
+I handle the mouse on the canvas while something is dragged or resized: a widget from the palette, a node of the preview,
+or a resize handle of the selected node. I listen to the world's events, follow the pointer with a drop indicator, and on
+release ask the designer to insert, move or resize the node.
+
+### Hierarchy
+`Object`
+`DdDragController` (this is me)
+
+### Instance Variables
+- _designer_: `DdDesignerPresenter` — the designer that applies the result
+- _state_: `Symbol` — #idle, #pressed, #pressedOnPalette, #dragging or #resizing
+- _pressPoint_: `Point` — where the mouse went down
+- _draggedPath_: `Array` — the path of the dragged node, or nil for a palette widget
+- _draggedDescriptor_: `DdWidgetDescriptor` — the palette widget being dragged
+- _map_: `DdCanvasMap` — the map of the preview at the start of the drag
+- _indicator_: `DdDropIndicatorMorph` — shows where the drop would go
+- _resizeHandle_: `Symbol` — the name of the handle being dragged
+- _resizeStartRect_: `Rectangle` — the bounds of the node when the resize started
+- _resizeSnapper_: `DdGridResizeSnapper` — snaps a grid child to cells while it is resized
+
+### Public API
+- `DdDragController class>>#for:` — a controller of a designer
+- `DdDragController>>#install` — starts listening to events
+"
 Class {
 	#name : 'DdDragController',
 	#superclass : 'Object',
@@ -190,14 +215,14 @@ DdDragController >> moveTo: aPoint [
 { #category : 'dragging' }
 DdDragController >> pressAt: arg1 [
 
-	| tmp1 tmp3 |
+	| tmp1 tmp2 |
 	self cancel.
 	pressPoint := arg1.
 	(designer paletteContainsPoint: arg1) ifTrue: [
 		^ state := #pressedOnPalette ].
 	nil.
-	tmp3 := tmp1 := designer resizeHandleAt: arg1.
-	tmp3 ifNotNil: [ self beginResize: tmp1 ]
+	tmp2 := tmp1 := designer resizeHandleAt: arg1.
+	tmp2 ifNotNil: [ self beginResize: tmp1 ]
 ]
 
 { #category : 'dragging' }

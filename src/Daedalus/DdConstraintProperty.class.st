@@ -1,3 +1,19 @@
+"
+I describe one constraint a child has in its container, e.g. expand, fill or padding in a box, a cell in a grid, a
+position in an absolute layout: its key, the label shown in the Layout tab, the kind of value, the default and the
+choices of a list. I check the values given to me.
+
+### Hierarchy
+`Object`
+`DdConstraintProperty` (this is me)
+
+### Instance Variables
+- _key_: `Symbol` — the name of the constraint in the model
+- _label_: `String` — the label shown to the user
+- _kind_: `Symbol` — the kind of value (#boolean, #number, #point or #choice)
+- _default_: `Object` — the value when the code says nothing
+- _choices_: `Collection` — the allowed values of a #choice constraint
+"
 Class {
 	#name : 'DdConstraintProperty',
 	#superclass : 'Object',
@@ -14,26 +30,24 @@ Class {
 }
 
 { #category : 'instance creation' }
-DdConstraintProperty class >> key: aKey label: aLabel choices: aCollection default: aDefault [
+DdConstraintProperty class >> key: arg1 label: arg2 choices: arg3 default: arg4 [
 
 	^ self new
-		  setKey: aKey
-		  label: aLabel
+		  setKey: arg1
+		  label: arg2
 		  kind: #choice
-		  default: aDefault
-		  choices: aCollection
+		  default: arg4
+		  choices: arg3
 ]
 
 { #category : 'instance creation' }
-DdConstraintProperty class >> key: aKey label: aLabel kind: aKind default: aDefault [
-"aKind is #boolean, #number (a whole number, or nil when the default is nil), #point (x@y of
-whole numbers, or nil when the default is nil) or #choice (see key:label:choices:default:)."
+DdConstraintProperty class >> key: arg1 label: arg2 kind: arg3 default: arg4 [
 
 	^ self new
-		  setKey: aKey
-		  label: aLabel
-		  kind: aKind
-		  default: aDefault
+		  setKey: arg1
+		  label: arg2
+		  kind: arg3
+		  default: arg4
 		  choices: nil
 ]
 
@@ -51,6 +65,7 @@ DdConstraintProperty >> default [
 
 { #category : 'accessing' }
 DdConstraintProperty >> key [
+
 	^ key
 ]
 
@@ -67,43 +82,48 @@ DdConstraintProperty >> label [
 ]
 
 { #category : 'printing' }
-DdConstraintProperty >> printOn: aStream [
+DdConstraintProperty >> printOn: arg1 [
 
-	aStream
+	arg1
 		nextPutAll: 'Constraint ';
 		nextPutAll: label
 ]
 
 { #category : 'initialization' }
-DdConstraintProperty >> setKey: aKey label: aLabel kind: aKind default: aDefault choices: aCollection [
+DdConstraintProperty >> setKey: arg1 label: arg2 kind: arg3 default: arg4 choices: arg5 [
 
-	key := aKey.
-	label := aLabel.
-	kind := aKind.
-	default := aDefault.
-	choices := aCollection
+	key := arg1.
+	label := arg2.
+	kind := arg3.
+	default := arg4.
+	choices := arg5
 ]
 
 { #category : 'validating' }
-DdConstraintProperty >> validate: aValue [
+DdConstraintProperty >> validate: arg1 [
 
-	aValue ifNil: [
-			default ifNotNil: [ ^ self error: label , ' cannot be empty' ].
-			^ self ].
+	arg1
+		ifNil: [
+				default ifNotNil: [ ^ self error: label , ' cannot be empty' ].
+				^ self ]
+		ifNotNil: [ arg1 ].
 	kind = #boolean ifTrue: [
-			(#( true false ) includes: aValue) ifFalse: [
+			(#( true false ) includes: arg1) ifFalse: [
 				^ self error: label , ' must be true or false' ].
 			^ self ].
+	nil.
 	kind = #number ifTrue: [
-			(aValue isInteger and: [ aValue >= 0 ]) ifFalse: [
+			(arg1 isInteger and: [ arg1 >= 0 ]) ifFalse: [
 				^ self error: label , ' must be a whole number, 0 or more' ].
 			^ self ].
+	nil.
 	kind = #point ifTrue: [
-			((aValue isKindOf: Point) and: [
-				 aValue x isInteger and: [ aValue y isInteger ] ]) ifFalse: [
+			((arg1 isKindOf: Point) and: [
+				 arg1 x isInteger and: [ arg1 y isInteger ] ]) ifFalse: [
 				^ self error: label , ' must be written as x@y with whole numbers' ].
 			^ self ].
+	nil.
 	kind = #choice ifTrue: [
-			(choices includes: aValue) ifFalse: [
+			(choices includes: arg1) ifFalse: [
 				^ self error: label , ' must be one of ' , choices printString ] ]
 ]
