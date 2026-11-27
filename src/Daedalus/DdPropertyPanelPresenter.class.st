@@ -38,7 +38,8 @@ Class {
 { #category : 'layout' }
 DdPropertyPanelPresenter >> applyChanges [
 	"Renames the variable if the name input changed, collects all edited properties via the descriptor, generates patched source
-via DdInitializeCodeBuilder, compiles it, applies properties to the live presenter, and triggers a canvas refresh for complex components."
+via DdInitializeCodeBuilder, compiles it, applies properties to the live presenter, refreshes the code editor and triggers a
+canvas refresh for complex components."
 
 	| propsList builder source varName newVarName needsRefresh |
 	descriptor ifNil: [ ^ self ].
@@ -50,10 +51,9 @@ via DdInitializeCodeBuilder, compiles it, applies properties to the live present
 				renameIn: editedClass
 				from: varName
 				to: newVarName.
-			varName := newVarName.
-			canvas designer codeEditor refreshCode ].
+			varName := newVarName ].
 	propsList := descriptor collectPropertiesWithVarName: varName.
-	propsList ifEmpty: [ ^ self ].
+	propsList ifEmpty: [ ^ self refreshCodeEditor ].
 	builder := DdInitializeCodeBuilder new
 		           presenterClass: editedClass
 		           properties: propsList.
@@ -63,10 +63,12 @@ via DdInitializeCodeBuilder, compiles it, applies properties to the live present
 	(editedClass compile: source)
 		ifNil: [ self inform: 'Compilation error' ]
 		ifNotNil: [
-								SpNullApplication skipReset: true.
-				[ propsList do: [ :props | props applyTo: subPresenter ] ]
-					ensure: [ SpNullApplication skipReset: false ].
-				needsRefresh ifTrue: [ canvas refreshPreview ] ]
+			SpNullApplication skipReset: true.
+			[ propsList do: [ :props | props applyTo: subPresenter ] ]
+				ensure: [ SpNullApplication skipReset: false ].
+			needsRefresh ifTrue: [ canvas refreshPreview ] ].
+	self refreshCodeEditor
+
 ]
 
 { #category : 'accessing' }
@@ -169,6 +171,21 @@ DdPropertyPanelPresenter >> rebuildLayout [
 		layout: self defaultLayout;
 		needRebuild: true;
 		updatePresenter
+]
+
+{ #category : 'layout' }
+DdPropertyPanelPresenter >> refreshCodeEditor [
+	"The code editor shows the method that was just recompiled: reload it and highlight the selected widget again."
+
+	| designer editor |
+	canvas ifNil: [ ^ self ].
+	designer := canvas designer.
+	designer ifNil: [ ^ self ].
+	editor := designer codeEditor.
+	editor ifNil: [ ^ self ].
+	editor refreshCode.
+	(editor respondsTo: #rehighlightSelection) ifTrue: [ editor rehighlightSelection ]
+
 ]
 
 { #category : 'updating' }

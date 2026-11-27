@@ -24,10 +24,15 @@ Class {
 }
 
 { #category : 'accessing' }
-DdUnaryProperties >> applyTo: aPresenter [ 
-    state
-        ifTrue: [ [ aPresenter perform: selector asSymbol ] on: Error do: [ ] ]
-        ifFalse: [  ]
+DdUnaryProperties >> applyTo: aPresenter [
+	"state true -> send selector; state false -> send oppositeSelector, if there is one
+	 (e.g. bold / notBold), so unchecking a box also updates the live preview."
+
+	| sel |
+	sel := state ifTrue: [ selector ] ifFalse: [ oppositeSelector ].
+	sel ifNil: [ ^ self ].
+	[ aPresenter perform: sel asSymbol ] on: Error do: [ :e | ]
+
 ]
 
 { #category : 'accessing' }

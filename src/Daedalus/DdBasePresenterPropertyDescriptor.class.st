@@ -125,16 +125,18 @@ DdBasePresenterPropertyDescriptor >> collectPropertiesWithVarName: varName [
 					 yourself) ].
 
 	result add: (DdUnaryProperties new
-    varName: varName;
-    selector: 'bold';
-    state: boldCheckbox state;
-    yourself).
+			 varName: varName;
+			 selector: 'bold';
+			 oppositeSelector: 'notBold';
+			 state: boldCheckbox state;
+			 yourself).
 
-result add: (DdUnaryProperties new
-    varName: varName;
-    selector: 'italic';
-    state: italicCheckbox state;
-    yourself).
+	result add: (DdUnaryProperties new
+			 varName: varName;
+			 selector: 'italic';
+			 oppositeSelector: 'notItalic';
+			 state: italicCheckbox state;
+			 yourself).
 
 	widthInput text ifNotEmpty: [ :v |
 			result add: (DdKeywordProperties new
@@ -151,6 +153,7 @@ result add: (DdUnaryProperties new
 					 yourself) ].
 
 	^ result
+
 ]
 
 { #category : 'initialization' }
