@@ -3,7 +3,7 @@
 This guide is for anyone who wants to build Spec 2 interfaces in Daedalus. We'll go through the designer window, build a small form together, look at the containers and settings, and finish with a few habits that save trouble later. If you haven't installed Daedalus yet, start with the [README](../README.md).
 
 <p align="center">
-  <img src="images/designer.png" alt="The Daedalus designer editing an event registration form" width="760">
+  <img src="../images/designer.png" alt="The Daedalus designer editing an event registration form" width="760">
 </p>
 
 ## Contents
@@ -61,7 +61,7 @@ There are two ways to open the class in the designer:
 The class you're editing is shown in the window title. You can have several designers open at once, one per class.
 
 <p align="center">
-  <img src="images/empty-designer.png" alt="The designer opened on a new presenter with an empty layout" width="680">
+  <img src="../images/empty-designer.png" alt="The designer opened on a new presenter with an empty layout" width="680">
 </p>
 
 ## 3. The designer window
@@ -69,7 +69,7 @@ The class you're editing is shown in the window title. You can have several desi
 The window is split into four areas, with undo and redo buttons above them.
 
 <p align="center">
-  <img src="images/window-layout.png" alt="Layout of the designer window: left tabs, canvas, property panel and code editor" width="520">
+  <img src="../images/window-layout.png" alt="Layout of the designer window: left tabs, canvas, property panel and code editor" width="520">
 </p>
 
 **Left tabs.**
@@ -94,7 +94,7 @@ Let's build a small contact form, starting from an empty presenter.
 The *Widgets* tab lists everything you can add. Type part of a name to narrow it down:
 
 <p align="center">
-  <img src="images/palette-filter.png" alt="The widget palette filtered by the word text" width="180">
+  <img src="../images/palette-filter.png" alt="The widget palette filtered by the word text" width="180">
 </p>
 
 ### Add widgets
@@ -104,7 +104,7 @@ Drag a widget from the palette onto the canvas. As you drag, a marker shows wher
 Every new widget gets an instance variable with a default name (`label1`, `textInput1`, `button1`), a line in `initializePresenters` and a place in `defaultLayout`:
 
 <p align="center">
-  <img src="images/first-widgets.png" alt="A label, a text input and a button added to the empty form; the button is selected" width="680">
+  <img src="../images/first-widgets.png" alt="A label, a text input and a button added to the empty form; the button is selected" width="680">
 </p>
 
 ### Name and set up the widgets
@@ -112,7 +112,7 @@ Every new widget gets an instance variable with a default name (`label1`, `textI
 Select a widget, give it a proper name in the **Var** field, fill in its text on the *Properties* tab and press **Apply**. Add containers wherever you need them (more on that in [section 6](#6-choosing-a-container)). A few minutes later you'll have something like this:
 
 <p align="center">
-  <img src="images/contact-form-designer.png" alt="The finished contact form in the designer, with the Send button selected" width="680">
+  <img src="../images/contact-form-designer.png" alt="The finished contact form in the designer, with the Send button selected" width="680">
 </p>
 
 ### Run it
@@ -124,7 +124,7 @@ ContactFormPresenter new open.
 ```
 
 <p align="center">
-  <img src="images/contact-form-running.png" alt="The contact form running as a normal Spec window" width="320">
+  <img src="../images/contact-form-running.png" alt="The contact form running as a normal Spec window" width="320">
 </p>
 
 There's nothing special about the result: it's a normal Spec class. Have a look at `initializePresenters` and `defaultLayout` in the browser to see what the designer wrote, then add behaviour in `connectPresenters` just as you would by hand.
@@ -142,7 +142,7 @@ What resizing does depends on the container. In a box it sets a fixed width or h
 The tree is the most precise way to work, especially with deeply nested containers or widgets too small to hit with the mouse. Selecting something in the tree selects it on the canvas too, and vice versa. Here the horizontal box with the two buttons is selected, and its settings are on the right:
 
 <p align="center">
-  <img src="images/container-layout.png" alt="The Structure tab with a horizontal box selected; the right panel shows the box settings" width="680">
+  <img src="../images/container-layout.png" alt="The Structure tab with a horizontal box selected; the right panel shows the box settings" width="680">
 </p>
 
 | Button | What it does |
@@ -178,13 +178,13 @@ The [event registration form](#daedalus-user-guide) at the top of this guide is 
 A grid keeps labels and fields aligned without any nested boxes. In this form the second column stretches and the save button sits on the right of its cell. The grid is selected, so its spacing and stretching columns are shown on the right:
 
 <p align="center">
-  <img src="images/container-grid.png" alt="An account settings form built as a grid; the grid is selected" width="620">
+  <img src="../images/container-grid.png" alt="An account settings form built as a grid; the grid is selected" width="620">
 </p>
 
 When you select a widget inside a grid, the *Layout* tab shows its cell and span. Change them there, or drag the handles to make the widget take up more cells:
 
 <p align="center">
-  <img src="images/grid-cell-selected.png" alt="A text input in a grid with its cell and span on the Layout tab" width="620">
+  <img src="../images/grid-cell-selected.png" alt="A text input in a grid with its cell and span on the Layout tab" width="620">
 </p>
 
 ### Paned
@@ -192,7 +192,7 @@ When you select a widget inside a grid, the *Layout* tab shows its cell and span
 A paned layout splits the space between exactly two children, with a splitter the user can drag. The slider position is either a fraction (`0.4`) or a size in pixels:
 
 <p align="center">
-  <img src="images/container-paned.png" alt="A message list and a message text in a horizontal paned layout" width="620">
+  <img src="../images/container-paned.png" alt="A message list and a message text in a horizontal paned layout" width="620">
 </p>
 
 ### Frame
@@ -200,7 +200,7 @@ A paned layout splits the space between exactly two children, with a splitter th
 A frame draws a border with a title around a single child. If you want several widgets in a frame, put a box in it first:
 
 <p align="center">
-  <img src="images/container-frame.png" alt="A shipping address form with two titled frames; the first frame is selected" width="620">
+  <img src="../images/container-frame.png" alt="A shipping address form with two titled frames; the first frame is selected" width="620">
 </p>
 
 ### Scroll
@@ -208,7 +208,7 @@ A frame draws a border with a title around a single child. If you want several w
 A scroll lets its child be as big as it needs to be and adds scroll bars when the window is smaller. It works well for long lists of options:
 
 <p align="center">
-  <img src="images/container-scroll.png" alt="A long list of notification checkboxes inside a scroll" width="620">
+  <img src="../images/container-scroll.png" alt="A long list of notification checkboxes inside a scroll" width="620">
 </p>
 
 ### Overlay
@@ -216,7 +216,7 @@ A scroll lets its child be as big as it needs to be and adds scroll bars when th
 An overlay draws its other children on top of the first one. Each of them has a *Layout* tab where you choose its spot, the top right corner for example:
 
 <p align="center">
-  <img src="images/container-overlay.png" alt="An inbox with a red badge label drawn over its top right corner" width="620">
+  <img src="../images/container-overlay.png" alt="An inbox with a red badge label drawn over its top right corner" width="620">
 </p>
 
 ### Absolute layout
@@ -224,7 +224,7 @@ An overlay draws its other children on top of the first one. Each of them has a 
 Here every child has a position and size in pixels. Drag widgets to move them and drag the handles to resize them:
 
 <p align="center">
-  <img src="images/container-absolute.png" alt="A splash screen with widgets at fixed pixel positions" width="620">
+  <img src="../images/container-absolute.png" alt="A splash screen with widgets at fixed pixel positions" width="620">
 </p>
 
 ### Rules of thumb
@@ -245,7 +245,7 @@ Select a widget, change what you need in the right panel and press **Apply**. No
 What you see on the *Properties* tab depends on the widget: the label for buttons and labels, a placeholder for inputs, items and the selected item for lists, combo boxes and button groups, min, max and value for sliders, and so on. Here's a group of radio buttons:
 
 <p align="center">
-  <img src="images/properties-tab.png" alt="Properties of a radio button group: columns, items and the selected index" width="220">
+  <img src="../images/properties-tab.png" alt="Properties of a radio button group: columns, items and the selected index" width="220">
 </p>
 
 ### Style
@@ -253,7 +253,7 @@ What you see on the *Properties* tab depends on the widget: the label for button
 The *Style* tab is the same for every widget: font size, bold and italic, text and background colour, border, width and height. Colours are hex codes like `#4F6BED`:
 
 <p align="center">
-  <img src="images/style-tab.png" alt="Style of the Register button: white bold text on a blue background" width="680">
+  <img src="../images/style-tab.png" alt="Style of the Register button: white bold text on a blue background" width="680">
 </p>
 
 ### Layout
@@ -261,7 +261,7 @@ The *Style* tab is the same for every widget: font size, bold and italic, text a
 The *Layout* tab is about how the widget sits in its parent. In a box that's whether it stretches, its padding and a fixed width or height. In a grid it's the cell and span, and in an absolute layout the position and size. You only see what makes sense for that particular parent:
 
 <p align="center">
-  <img src="images/widget-layout-tab.png" alt="Layout settings of a text input inside a vertical box" width="680">
+  <img src="../images/widget-layout-tab.png" alt="Layout settings of a text input inside a vertical box" width="680">
 </p>
 
 Select a container and the right panel shows its own settings instead (spacing, alignment, columns, splitter position), followed by how it sits in its own parent. There's an example in the [Structure tab](#the-structure-tab) picture above.
@@ -277,7 +277,7 @@ At the bottom you'll find `defaultLayout` and `initializePresenters` in two tabs
 When you select a widget, its lines light up in both tabs:
 
 <p align="center">
-  <img src="images/code-initialize.png" alt="The initializePresenters tab with the lines of the selected email input highlighted" width="680">
+  <img src="../images/code-initialize.png" alt="The initializePresenters tab with the lines of the selected email input highlighted" width="680">
 </p>
 
 ### Editing in the browser
@@ -289,7 +289,7 @@ You can also change the class in the system browser while the designer is open. 
 Your `defaultLayout` might contain things the designer can't model: a layout built by a helper method, a conditional, a custom layout class. These show up in the tree as `<other>` followed by the start of the expression. In this dialog the two checkboxes come from a helper method, `self optionsBox`:
 
 <p align="center">
-  <img src="images/other-node.png" alt="A dialog whose options box is built by a helper method and shown in the tree as other" width="620">
+  <img src="../images/other-node.png" alt="A dialog whose options box is built by a helper method and shown in the tree as other" width="620">
 </p>
 
 The designer won't touch that code. You can still edit everything around it, and your code stays exactly as you wrote it. To change that part itself, edit the helper method by hand.
@@ -307,7 +307,7 @@ The assistant turns a plain-language description into a form, or changes the for
 Open the **AI** tab and press **Settings**. Pick a provider, paste its API key and choose a model. **List models** asks the provider what's available. Changes take effect right away.
 
 <p align="center">
-  <img src="images/ai-settings.png" alt="The AI settings window: provider, API key and model" width="400">
+  <img src="../images/ai-settings.png" alt="The AI settings window: provider, API key and model" width="400">
 </p>
 
 | Provider | Key | Environment variable |
@@ -331,7 +331,7 @@ With Ollama or another local server, nothing leaves your computer.
 Type what you want and press **Generate**. The line under the status tells you which provider and model will answer.
 
 <p align="center">
-  <img src="images/ai-panel.png" alt="The AI tab with a request typed in" width="680">
+  <img src="../images/ai-panel.png" alt="The AI tab with a request typed in" width="680">
 </p>
 
 - **Creating a form.** On an empty presenter, describe the whole form.
@@ -347,7 +347,7 @@ A short request is enough to get a complete form. The assistant chooses the fiel
 > I need a feedback form.
 
 <p align="center">
-  <img src="images/ai-feedback-form.png" alt="A feedback form generated from a one-line request" width="680">
+  <img src="../images/ai-feedback-form.png" alt="A feedback form generated from a one-line request" width="680">
 </p>
 
 The more precise the description, the closer the layout follows it:
@@ -355,7 +355,7 @@ The more precise the description, the closer the layout follows it:
 > A mail client window: a list of messages on the left, the text of the selected message on the right, with a movable splitter between them. Above all of that, a row of buttons: Compose, Reply and Delete.
 
 <p align="center">
-  <img src="images/ai-mail-client.png" alt="A mail client window with a button row and a paned list and text area" width="680">
+  <img src="../images/ai-mail-client.png" alt="A mail client window with a button row and a paned list and text area" width="680">
 </p>
 
 It understands structure as well, not just a list of fields. A 3 by 3 board turns into a grid of buttons:
@@ -363,7 +363,7 @@ It understands structure as well, not just a list of fields. A 3 by 3 board turn
 > A tic-tac-toe game: at the top a label saying whose turn it is, below it a 3 by 3 board of buttons, and at the bottom the score of the players and a New game button.
 
 <p align="center">
-  <img src="images/ai-tic-tac-toe.png" alt="A tic-tac-toe board generated by the assistant" width="680">
+  <img src="../images/ai-tic-tac-toe.png" alt="A tic-tac-toe board generated by the assistant" width="680">
 </p>
 
 And when you ask for a change, everything you didn't mention stays put. Here's the same game, with *Start a new form* left unticked:
@@ -371,7 +371,7 @@ And when you ask for a change, everything you didn't mention stays put. Here's t
 > Move the score to the top, next to the label that says whose turn it is. Under the New game button, add a checkbox Play against the computer.
 
 <p align="center">
-  <img src="images/ai-tic-tac-toe-changed.png" alt="The tic-tac-toe form after the change: score at the top, a new checkbox at the bottom" width="680">
+  <img src="../images/ai-tic-tac-toe-changed.png" alt="The tic-tac-toe form after the change: score at the top, a new checkbox at the bottom" width="680">
 </p>
 
 ### Getting good results
