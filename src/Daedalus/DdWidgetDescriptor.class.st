@@ -58,6 +58,15 @@ DdWidgetDescriptor >> presenterClass [
 	^ presenterClass
 ]
 
+{ #category : 'printing' }
+DdWidgetDescriptor >> printOn: aStream [
+	"The palette's drag shows the passenger's printString, so print the component's name."
+
+	label
+		ifNil: [ super printOn: aStream ]
+		ifNotNil: [ aStream nextPutAll: label ]
+]
+
 { #category : 'accessing' }
 DdWidgetDescriptor >> propertyDescriptor [
 
