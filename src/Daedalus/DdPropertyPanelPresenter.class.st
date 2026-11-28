@@ -37,36 +37,44 @@ Class {
 
 { #category : 'layout' }
 DdPropertyPanelPresenter >> applyChanges [
-	"Renames the variable if the name input changed, collects all edited properties via the descriptor, generates patched source
-via DdInitializeCodeBuilder, compiles it, applies properties to the live presenter, refreshes the code editor and triggers a
-canvas refresh for complex components."
+	"Renames the variable (after checking the new name), compiles the edited properties into
+	initializePresenters and shows them on the canvas. After a rename everything shown from the class
+	is rebuilt: the old canvas instance and the tree still know the old name."
 
-	| propsList builder source varName newVarName needsRefresh |
+	| propsList builder source varName newVarName needsRefresh renamed problem designer |
 	descriptor ifNil: [ ^ self ].
 	varName := self varNameForSubPresenter.
 	varName ifNil: [ ^ self ].
 	newVarName := varNameInput text trim.
+	renamed := false.
 	(newVarName notEmpty and: [ newVarName ~= varName ]) ifTrue: [
-			DdRenameVarService new
-				renameIn: editedClass
-				from: varName
-				to: newVarName.
-			varName := newVarName ].
+		problem := self validateNewVarName: newVarName.
+		problem ifNotNil: [
+			varNameInput text: varName.
+			^ self inform: problem ].
+		DdRenameVarService new renameIn: editedClass from: varName to: newVarName.
+		varName := newVarName.
+		renamed := true ].
 	propsList := descriptor collectPropertiesWithVarName: varName.
-	propsList ifEmpty: [ ^ self refreshCodeEditor ].
-	builder := DdInitializeCodeBuilder new
-		           presenterClass: editedClass
-		           properties: propsList.
-	source := builder generate.
-	needsRefresh := (descriptor isKindOf: DdGroupPropertyDescriptor) or: [
-		                descriptor isKindOf: DdComboboxPropertyDescriptor ].
-	(editedClass compile: source)
-		ifNil: [ self inform: 'Compilation error' ]
-		ifNotNil: [
-			SpNullApplication skipReset: true.
-			[ propsList do: [ :props | props applyTo: subPresenter ] ]
-				ensure: [ SpNullApplication skipReset: false ].
-			needsRefresh ifTrue: [ canvas refreshPreview ] ].
+	propsList ifNotEmpty: [
+		builder := DdInitializeCodeBuilder new
+			           presenterClass: editedClass
+			           properties: propsList.
+		source := builder generate.
+		needsRefresh := (descriptor isKindOf: DdGroupPropertyDescriptor) or: [
+			                descriptor isKindOf: DdComboboxPropertyDescriptor ].
+		(editedClass compile: source)
+			ifNil: [ self inform: 'Compilation error' ]
+			ifNotNil: [
+				renamed ifFalse: [
+					SpNullApplication skipReset: true.
+					[ propsList do: [ :props |
+						[ props applyTo: subPresenter ] on: Error do: [ needsRefresh := true ] ] ]
+						ensure: [ SpNullApplication skipReset: false ].
+					needsRefresh ifTrue: [ canvas refreshPreview ] ] ] ].
+	renamed ifTrue: [
+		designer := canvas ifNotNil: [ :aCanvas | aCanvas designer ].
+		designer ifNotNil: [ ^ designer resyncSelecting: varName ] ].
 	self refreshCodeEditor
 
 ]
@@ -110,6 +118,15 @@ DdPropertyPanelPresenter >> initializePresenters [
 	descriptorPanel := SpNotebookPresenter new.
 ]
 
+{ #category : 'styling' }
+DdPropertyPanelPresenter >> isSimpleCreation: anExpression [
+	"self newButton or SpButtonPresenter new: nothing would be lost by rewriting it."
+
+	^ anExpression isMessage and: [
+		  anExpression arguments isEmpty and: [ anExpression receiver isVariable ] ]
+
+]
+
 { #category : 'layout' }
 DdPropertyPanelPresenter >> layoutPage [
 "Content of the Layout tab: built by the designer from the selected widget's node."
@@ -128,12 +145,53 @@ DdPropertyPanelPresenter >> layoutPage [
 	^ designer layoutPageForPath: path
 ]
 
+{ #category : 'styling' }
+DdPropertyPanelPresenter >> makeStyleable [
+	"Rewrites 'var := self newButton' into 'var := PresenterDecorator wrap: SpButtonPresenter' - the form
+	the palette uses - and rebuilds everything shown from the class."
+
+	| varName source ast assignment designer |
+	varName := self varNameForSubPresenter.
+	varName ifNil: [ ^ self ].
+	source := editedClass sourceCodeAt: #initializePresenters ifAbsent: [
+		          ^ self inform: 'The class has no initializePresenters' ].
+	ast := OCParser parseMethod: source.
+	assignment := ast body statements
+		              detect: [ :stmt | stmt isAssignment and: [ stmt variable name = varName ] ]
+		              ifNone: [ ^ self inform: varName , ' is not created in initializePresenters' ].
+	(self isSimpleCreation: assignment value) ifFalse: [
+		^ self inform: 'The designer cannot rewrite how ' , varName , ' is created: '
+			  , assignment value formattedCode ].
+	assignment value replaceWith:
+		(OCParser parseExpression: 'PresenterDecorator wrap: ' , subPresenter class name).
+	(editedClass compile: ast formattedCode) ifNil: [ ^ self inform: 'Compilation error' ].
+	designer := canvas ifNotNil: [ :aCanvas | aCanvas designer ].
+	designer ifNotNil: [ designer resyncSelecting: varName ]
+
+]
+
+{ #category : 'styling' }
+DdPropertyPanelPresenter >> notStyleablePage [
+
+	^ SpPresenter new
+		  layout: (SpBoxLayout newTopToBottom
+				   spacing: 6;
+				   add: (SpLabelPresenter new label: 'A plain Spec widget has no style'; yourself) expand: false;
+				   add: (SpLabelPresenter new label: 'properties (font, colours, border, size).'; yourself) expand: false;
+				   add: (SpLabelPresenter new label: 'Make it styleable to set them.'; yourself) expand: false;
+				   add: (SpButtonPresenter new
+						    label: 'Make styleable';
+						    action: [ self makeStyleable ];
+						    yourself)
+				   expand: false;
+				   yourself);
+		  yourself
+
+]
+
 { #category : 'testing' }
 DdPropertyPanelPresenter >> rebuildDescriptorPanel [
-	"Resolves the descriptor for subPresenter and rebuilds the Properties/Style/Layout tabs.
-	The page blocks capture their own descriptor and presenter, so a later selection change
-	cannot pull the ground from under an already built notebook. With no descriptor the old
-	tabs are dropped rather than left pointing at nothing."
+	"As before, but a widget without styles gets an explanation and a 'Make styleable' button in its Style tab."
 
 	| currentDescriptor currentPresenter |
 	subPresenter ifNil: [ ^ self ].
@@ -143,7 +201,6 @@ DdPropertyPanelPresenter >> rebuildDescriptorPanel [
 	currentDescriptor ifNil: [
 		descriptorPanel := nil.
 		^ self rebuildLayout ].
-
 	descriptorPanel := SpNotebookPresenter new.
 	descriptorPanel
 		addPage: (SpNotebookPage title: 'Properties' provider: [
@@ -154,14 +211,13 @@ DdPropertyPanelPresenter >> rebuildDescriptorPanel [
 								  child: inner layout;
 								  yourself);
 						 yourself ]);
-		addPage: (SpNotebookPage
-			title: 'Style'
-			provider: [ currentDescriptor buildStylePanelFor: currentPresenter ]);
-		addPage: (SpNotebookPage
-			title: 'Layout'
-			provider: [ self layoutPage ]).
-
+		addPage: (SpNotebookPage title: 'Style' provider: [
+					 (DdPropertyDescriptor isStyleable: currentPresenter)
+						 ifTrue: [ currentDescriptor buildStylePanelFor: currentPresenter ]
+						 ifFalse: [ self notStyleablePage ] ]);
+		addPage: (SpNotebookPage title: 'Layout' provider: [ self layoutPage ]).
 	self rebuildLayout
+
 ]
 
 { #category : 'private' }
@@ -205,6 +261,27 @@ DdPropertyPanelPresenter >> target: aPresenter subPresenter: aSubPresenter onCla
     canvas := aCanvas.
     varNameInput text: (self varNameForSubPresenter ifNil: [ '' ]).
     self rebuildDescriptorPanel
+]
+
+{ #category : 'renaming' }
+DdPropertyPanelPresenter >> validateNewVarName: aString [
+	"nil when aString can be the new name of the selected widget's variable, else why not."
+
+	| own |
+	(aString notEmpty and: [
+		 aString first isLetter and: [
+			 aString first isLowercase and: [
+				 aString allSatisfy: [ :each | each isAlphaNumeric or: [ each = $_ ] ] ] ] ])
+		ifFalse: [ ^ '''' , aString , ''' is not a valid variable name' ].
+	(#( 'self' 'super' 'thisContext' 'nil' 'true' 'false' ) includes: aString) ifTrue: [
+		^ '''' , aString , ''' is a reserved word' ].
+	((editedClass allInstVarNames collect: [ :each | each asString ]) includes: aString) ifTrue: [
+		^ 'The class already has a variable named ' , aString ].
+	own := editedClass instVarNames collect: [ :each | each asString ].
+	(own includes: self varNameForSubPresenter asString) ifFalse: [
+		^ 'Only variables defined in ' , editedClass name , ' can be renamed here' ].
+	^ nil
+
 ]
 
 { #category : 'accessing' }

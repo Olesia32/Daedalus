@@ -53,15 +53,22 @@ DdPropertyDescriptorTest >> testForPresenter [
 
 { #category : 'tests' }
 DdPropertyDescriptorTest >> testGroupPanelCollectsTitleAndFrame [
+	"showTitle: and showFrame: are written only once their check boxes were changed."
+
 	| presenter descriptor selectors |
 	presenter := PresenterDecorator wrap: RadioGroupPresenter.
 	descriptor := DdPropertyDescriptor forPresenter: presenter.
 	descriptor buildPanelFor: presenter.
-	selectors := (descriptor collectPropertiesWithVarName: 'group')
-		             select: [ :each | each respondsTo: #selector ]
-		             thenCollect: [ :each | each selector ].
-	self assert: (selectors includes: 'showTitle:').
-	self assert: (selectors includes: 'showFrame:')
+	selectors := [
+		(descriptor collectPropertiesWithVarName: 'group')
+			select: [ :each | each respondsTo: #selector ]
+			thenCollect: [ :each | each selector ] ].
+	self deny: (selectors value includes: 'showTitle:').
+	self deny: (selectors value includes: 'showFrame:').
+	(descriptor instVarNamed: #showTitleCheckbox) state: true.
+	(descriptor instVarNamed: #showFrameCheckbox) state: true.
+	self assert: (selectors value includes: 'showTitle:').
+	self assert: (selectors value includes: 'showFrame:')
 
 ]
 

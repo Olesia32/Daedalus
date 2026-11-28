@@ -38,6 +38,15 @@ Class {
 	#tag : 'Daedalus-UI'
 }
 
+{ #category : 'layout' }
+DdDesignerPresenter class >> emptyLayoutSource: aFactorySelector [
+
+	^ 'defaultLayout' , String cr , String cr , String tab , '^ SpBoxLayout ' , aFactorySelector
+	  , String cr , String tab , String tab , '  spacing: 5;' , String cr , String tab , String tab
+	  , '  yourself'
+
+]
+
 { #category : 'instance creation' }
 DdDesignerPresenter class >> onPresenter: aPresenterClass [
     
@@ -520,9 +529,41 @@ DdDesignerPresenter >> paletteDropped: aDescriptor on: aDropTarget [
 ]
 
 { #category : 'initialization' }
+DdDesignerPresenter >> prepareLayoutOf: aClass [
+	"A class without defaultLayout gets an empty vertical box; an empty box written without a cascade
+	(SpBoxLayout newTopToBottom, maybe followed by yourself) gets the cascade the designer adds to."
+
+	| source ast statements expression |
+	(aClass includesSelector: #defaultLayout) ifFalse: [
+		((aClass lookupSelector: #defaultLayout) methodClass instanceSide == SpAbstractPresenter and: [
+			 (aClass class lookupSelector: #defaultLayout) methodClass instanceSide == SpAbstractPresenter ])
+			ifTrue: [
+				aClass
+					compile: (self class emptyLayoutSource: 'newTopToBottom')
+					classified: 'layout' ].
+		^ self ].
+	source := aClass sourceCodeAt: #defaultLayout.
+	ast := [ OCParser parseMethod: source ] on: Error do: [ ^ self ].
+	statements := ast body statements.
+	(statements size = 1 and: [ statements first isReturn ]) ifFalse: [ ^ self ].
+	expression := statements first value.
+	[ expression isMessage and: [ expression selector = #yourself ] ] whileTrue: [
+		expression := expression receiver ].
+	(expression isMessage and: [
+		 expression arguments isEmpty and: [
+			 expression receiver isVariable and: [ expression receiver name = 'SpBoxLayout' ] ] ])
+		ifFalse: [ ^ self ].
+	aClass
+		compile: (self class emptyLayoutSource: expression selector)
+		classified: 'layout'
+
+]
+
+{ #category : 'initialization' }
 DdDesignerPresenter >> presenterClass: aClass [
 	"Initialises all sub-presenters, wires the canvas, the code editor and the component tree to this designer."
 
+	self prepareLayoutOf: aClass.
 	presenter := aClass.
 	self layoutHistory.
 	self installHistoryShortcuts.
@@ -540,6 +581,7 @@ DdDesignerPresenter >> presenterClass: aClass [
 		subPresenter: nil
 		onClass: nil
 		canvas: workArea
+
 ]
 
 { #category : 'private' }
@@ -746,6 +788,29 @@ DdDesignerPresenter >> resized: aPath handle: aHandleName from: anOldRectangle t
 		cr
 ]
 
+{ #category : 'actions' }
+DdDesignerPresenter >> resyncSelecting: aVarNameOrNil [
+	"The class was changed outside the usual paths (code area, rename, make styleable): everything
+	shown from it is rebuilt from the class - code, tree, a fresh canvas instance, history - and the
+	widget aVarNameOrNil is selected again."
+
+	| node |
+	codeEditor refreshCode.
+	componentTree refresh.
+	[ workArea rebuildPreview ]
+		on: Error
+		do: [ :error | componentTree notifyUser: 'The form cannot be built: ' , error messageText ].
+	self updateHistoryButtons.
+	aVarNameOrNil ifNil: [ ^ self ].
+	node := componentTree rootNode ifNotNil: [ :root | root findWidgetNamed: aVarNameOrNil ].
+	node ifNil: [ ^ self ].
+	self showWidgetProperties.
+	(workArea selectWidgetNamed: aVarNameOrNil) ifTrue: [ self onSelectionChanged ].
+	self keepSyncingWhile: [ componentTree selectNodeAtPath: node path ].
+	workArea updateSelectionOverlay
+
+]
+
 { #category : 'selection' }
 DdDesignerPresenter >> selectContainerAtPoint: aPoint [
 "A click on the canvas that hit no widget of the tree: select the deepest container there."
@@ -775,6 +840,15 @@ DdDesignerPresenter >> selectedNodePath [
 	node := componentTree rootNode ifNotNil: [ :root |
 		        root findWidgetNamed: varName ].
 	^ node ifNotNil: [ :aNode | aNode path ]
+]
+
+{ #category : 'selection' }
+DdDesignerPresenter >> selectedVarName [
+	"The variable of the widget selected on the canvas, or nil."
+
+	^ workArea selectedPresenter ifNotNil: [ :selected |
+		  workArea instVarNameForPresenterInRoot: selected ]
+
 ]
 
 { #category : 'resizing' }

@@ -31,39 +31,32 @@ Class {
 
 { #category : 'adding' }
 DdSliderPropertyDescriptor >> addSpecificFieldsTo: arg1 for: arg2 [
+	"Read from the slider itself: a PresenterDecorator around it answers itself to #value."
 
-	| tmp1 |
-	tmp1 := [ :arg3 |
-		        (arg3 isNil or: [
-			         arg3 isString not and: [ arg3 isNumber not ] ])
-			        ifTrue: [ '' ]
-			        ifFalse: [ arg3 asString ] ].
+	| show slider |
+	slider := self innermostOf: arg2 kindOf: SpSliderPresenter.
+	show := [ :input :valueBlock |
+		[ valueBlock value ifNotNil: [ :value |
+				(value isString or: [ value isNumber ]) ifTrue: [ input text: value asString ] ] ]
+			on: Error
+			do: [ ] ].
 	labelInput := SpTextInputFieldPresenter new.
 	minInput := SpTextInputFieldPresenter new.
 	maxInput := SpTextInputFieldPresenter new.
 	valueInput := SpTextInputFieldPresenter new.
 	quantumInput := SpTextInputFieldPresenter new.
-	[ labelInput text: (tmp1 value: arg2 label) ]
-		on: Error
-		do: [ ].
-	[ minInput text: (tmp1 value: arg2 min) ]
-		on: Error
-		do: [ ].
-	[ maxInput text: (tmp1 value: arg2 max) ]
-		on: Error
-		do: [ ].
-	[ valueInput text: (tmp1 value: arg2 value) ]
-		on: Error
-		do: [ ].
-	[ quantumInput text: (tmp1 value: arg2 quantum) ]
-		on: Error
-		do: [ ].
+	show value: labelInput value: [ slider label ].
+	show value: minInput value: [ slider min ].
+	show value: maxInput value: [ slider max ].
+	show value: valueInput value: [ slider value ].
+	show value: quantumInput value: [ slider quantum ].
 	arg1
 		add: (self rowFor: 'Label' input: labelInput) expand: false;
 		add: (self rowFor: 'Min' input: minInput) expand: false;
 		add: (self rowFor: 'Max' input: maxInput) expand: false;
 		add: (self rowFor: 'Value' input: valueInput) expand: false;
 		add: (self rowFor: 'Quantum' input: quantumInput) expand: false
+
 ]
 
 { #category : 'collecting' }

@@ -30,7 +30,8 @@ Class {
 		'boldCheckbox',
 		'italicCheckbox',
 		'widthInput',
-		'heightInput'
+		'heightInput',
+		'styleable'
 	],
 	#category : 'Daedalus-Daedalus-DataModel',
 	#package : 'Daedalus',
@@ -84,83 +85,57 @@ DdBasePresenterPropertyDescriptor >> buildStylePanelFor: aPresenter [
 
 { #category : 'collecting' }
 DdBasePresenterPropertyDescriptor >> collectPropertiesWithVarName: varName [
-	"Reads all style fields and returns a collection of DdGenericProperties and DdUnaryProperties, one per filled field."
+	"One property per filled style field; a field that was loaded with a value and is now empty
+	removes its line. Nothing at all for a widget that has no styles."
 
-	| result |
+	| result keyword |
 	result := OrderedCollection new.
-
-	fontSizeInput text ifNotEmpty: [ :v |
-			result add: (DdKeywordProperties new
-					 varName: varName;
-					 selector: 'fontSize:';
-					 value: v asInteger;
-					 yourself) ].
-
-	colorInput text ifNotEmpty: [ :v |
-			result add: (DdKeywordProperties new
-					 varName: varName;
-					 selector: 'color:';
-					 value: v;
-					 yourself) ].
-
-	backgroundColorInput text ifNotEmpty: [ :v |
-			result add: (DdKeywordProperties new
-					 varName: varName;
-					 selector: 'backgroundColor:';
-					 value: v;
-					 yourself) ].
-
-	borderColorInput text ifNotEmpty: [ :v |
-			result add: (DdKeywordProperties new
-					 varName: varName;
-					 selector: 'borderColor:';
-					 value: v;
-					 yourself) ].
-
-	borderWidthInput text ifNotEmpty: [ :v |
-			result add: (DdKeywordProperties new
-					 varName: varName;
-					 selector: 'borderWidth:';
-					 value: v asInteger;
-					 yourself) ].
-
+	styleable == false ifTrue: [ ^ result ].
+	keyword := [ :input :selector :converter |
+		input text asString trim
+			ifEmpty: [
+				(input propertyAt: #ddLoaded ifAbsent: [ '' ]) ifNotEmpty: [
+					result add: (DdRemoveProperties new
+							 varName: varName;
+							 selector: selector;
+							 styleKey: (selector copyWithout: $:) asSymbol;
+							 yourself) ] ]
+			ifNotEmpty: [ :text |
+				result add: (DdKeywordProperties new
+						 varName: varName;
+						 selector: selector;
+						 value: (converter value: text);
+						 yourself) ] ].
+	keyword value: fontSizeInput value: 'fontSize:' value: [ :text | text asInteger ].
+	keyword value: colorInput value: 'color:' value: [ :text | text ].
+	keyword value: backgroundColorInput value: 'backgroundColor:' value: [ :text | text ].
+	keyword value: borderColorInput value: 'borderColor:' value: [ :text | text ].
+	keyword value: borderWidthInput value: 'borderWidth:' value: [ :text | text asInteger ].
 	result add: (DdUnaryProperties new
 			 varName: varName;
 			 selector: 'bold';
 			 oppositeSelector: 'notBold';
 			 state: boldCheckbox state;
 			 yourself).
-
 	result add: (DdUnaryProperties new
 			 varName: varName;
 			 selector: 'italic';
 			 oppositeSelector: 'notItalic';
 			 state: italicCheckbox state;
 			 yourself).
-
-	widthInput text ifNotEmpty: [ :v |
-			result add: (DdKeywordProperties new
-					 varName: varName;
-					 selector: 'width:';
-					 value: v asInteger;
-					 yourself) ].
-
-	heightInput text ifNotEmpty: [ :v |
-			result add: (DdKeywordProperties new
-					 varName: varName;
-					 selector: 'height:';
-					 value: v asInteger;
-					 yourself) ].
-
+	keyword value: widthInput value: 'width:' value: [ :text | text asInteger ].
+	keyword value: heightInput value: 'height:' value: [ :text | text asInteger ].
 	^ result
 
 ]
 
 { #category : 'initialization' }
 DdBasePresenterPropertyDescriptor >> initializeFieldsFor: aPresenter [
-"Creates and pre-populates all style input fields from aPresenter's current styleProperties. Errors are silently swallowed so missing
-properties degrade gracefully."
+	"Creates the style fields and fills them from aPresenter's styleProperties. Each field remembers
+	what it was loaded with (#ddLoaded), so that clearing it can remove the line from the code."
 
+	| props setText |
+	styleable := DdPropertyDescriptor isStyleable: aPresenter.
 	fontSizeInput := SpTextInputFieldPresenter new.
 	colorInput := SpTextInputFieldPresenter new.
 	backgroundColorInput := SpTextInputFieldPresenter new.
@@ -170,23 +145,24 @@ properties degrade gracefully."
 	italicCheckbox := SpCheckBoxPresenter new label: 'Italic'.
 	widthInput := SpTextInputFieldPresenter new.
 	heightInput := SpTextInputFieldPresenter new.
+	props := styleable
+		         ifTrue: [ [ aPresenter styleProperties ] on: Error do: [ Dictionary new ] ]
+		         ifFalse: [ Dictionary new ].
+	setText := [ :input :key |
+		| value |
+		value := props at: key ifAbsent: [ nil ].
+		(value isString or: [ value isNumber ]) ifTrue: [ input text: value asString ].
+		input propertyAt: #ddLoaded put: input text asString ].
+	setText value: fontSizeInput value: #fontSize.
+	setText value: colorInput value: #color.
+	setText value: backgroundColorInput value: #backgroundColor.
+	setText value: borderColorInput value: #borderColor.
+	setText value: borderWidthInput value: #borderWidth.
+	setText value: widthInput value: #width.
+	setText value: heightInput value: #height.
+	boldCheckbox state: (props at: #bold ifAbsent: [ false ]) == true.
+	italicCheckbox state: (props at: #italic ifAbsent: [ false ]) == true
 
-	[
-		| tmp |
-		tmp := aPresenter styleProperties.
-		fontSizeInput text: (tmp at: #fontSize ifAbsent: [ '' ]) asString.
-		colorInput text: (tmp at: #color ifAbsent: [ '' ]).
-		backgroundColorInput text:
-			(tmp at: #backgroundColor ifAbsent: [ '' ]).
-		borderColorInput text: (tmp at: #borderColor ifAbsent: [ '' ]).
-		borderWidthInput text:
-			(tmp at: #borderWidth ifAbsent: [ '' ]) asString.
-		boldCheckbox state: (tmp at: #bold ifAbsent: [ false ]).
-		italicCheckbox state: (tmp at: #italic ifAbsent: [ false ]).
-		widthInput text: (tmp at: #width ifAbsent: [ '' ]) asString.
-		heightInput text: (tmp at: #height ifAbsent: [ '' ]) asString ]
-		on: Error
-		do: [ ]
 ]
 
 { #category : 'private' }

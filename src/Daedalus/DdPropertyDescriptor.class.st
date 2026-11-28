@@ -70,6 +70,15 @@ DdPropertyDescriptor class >> forPresenter: aPresenter [
 	^ nil
 ]
 
+{ #category : 'testing' }
+DdPropertyDescriptor class >> isStyleable: aPresenter [
+	"Styles (font, colours, border, size) live in BasePresenter: the library components and anything
+	wrapped by PresenterDecorator. A plain Spec presenter has none of them."
+
+	^ aPresenter isKindOf: BasePresenter
+
+]
+
 { #category : 'building' }
 DdPropertyDescriptor >> buildPanelFor: aPresenter [
 	"Abstract. Subclasses build and return a SpPresenter populated with property input fields for the given presenter."
@@ -82,4 +91,22 @@ DdPropertyDescriptor >> collectPropertiesWithVarName: varName [
 	"Abstract. Subclasses read their input fields and return a collection of DdPresenterProperties ready to patch and compile."
 
 	^ self subclassResponsibility
+]
+
+{ #category : 'private' }
+DdPropertyDescriptor >> innermostOf: aPresenter kindOf: aClass [
+	"The presenter of kind aClass in the chain of mainPresenters of aPresenter (a PresenterDecorator
+	wraps the real widget). aPresenter itself when there is none."
+
+	| current seen |
+	current := aPresenter.
+	seen := IdentitySet new.
+	[ current notNil and: [ (seen includes: current) not ] ] whileTrue: [
+		(current isKindOf: aClass) ifTrue: [ ^ current ].
+		seen add: current.
+		current := (current respondsTo: #mainPresenter)
+			           ifTrue: [ current mainPresenter ]
+			           ifFalse: [ nil ] ].
+	^ aPresenter
+
 ]

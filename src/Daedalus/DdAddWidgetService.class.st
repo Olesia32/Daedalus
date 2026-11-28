@@ -109,27 +109,27 @@ DdAddWidgetService >> patchDefaultLayout: varName [
 
 { #category : 'accessing' }
 DdAddWidgetService >> patchInitializePresenters: varName initExpression: anExpr [
-	"Insert 'varName := anExpr' into initializePresenters right after the super call. If the method does not yet exist I compile a fresh skeleton first."
+	"Insert 'varName := anExpr' into initializePresenters right after the super call (or at the end; or as
+	the only statement of an empty method). If the method does not yet exist I compile a fresh skeleton first."
 
 	| source ast superCallNode newNode |
-	source := presenterClass
-		          sourceCodeAt: #initializePresenters
-		          ifAbsent: [ nil ].
+	source := presenterClass sourceCodeAt: #initializePresenters ifAbsent: [ nil ].
 	source ifNil: [
-			presenterClass compile:
-				'initializePresenters' , String cr , String tab
-				, 'super initializePresenters.' , String cr , String tab , varName
-				, ' := ' , anExpr , '.'.
-			^ self ].
+		presenterClass compile:
+			'initializePresenters' , String cr , String tab , 'super initializePresenters.' , String cr
+			, String tab , varName , ' := ' , anExpr , '.'.
+		^ self ].
 	ast := OCParser parseMethod: source.
-	superCallNode := ast body statements
-		                 detect: [ :stmt |
-			                 stmt isMessage and: [
-				                 stmt selector = #initializePresenters ] ]
-		                 ifNone: [ ast body statements last ].
 	newNode := OCParser parseExpression: varName , ' := ' , anExpr.
-	ast body addNode: newNode after: superCallNode.
+	ast body statements isEmpty
+		ifTrue: [ ast body addNode: newNode ]
+		ifFalse: [
+			superCallNode := ast body statements
+				                 detect: [ :stmt | stmt isMessage and: [ stmt selector = #initializePresenters ] ]
+				                 ifNone: [ ast body statements last ].
+			ast body addNode: newNode after: superCallNode ].
 	presenterClass compile: ast formattedCode
+
 ]
 
 { #category : 'accessing' }

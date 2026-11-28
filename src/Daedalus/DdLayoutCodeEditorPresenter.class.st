@@ -22,7 +22,8 @@ Class {
 		'designer',
 		'editedSelector',
 		'methodList',
-		'methodToggles'
+		'methodToggles',
+		'loadedSource'
 	],
 	#category : 'Daedalus-Daedalus-UI',
 	#package : 'Daedalus',
@@ -152,7 +153,10 @@ DdLayoutCodeEditorPresenter >> editedSelector [
 
 { #category : 'methods' }
 DdLayoutCodeEditorPresenter >> hasUnsavedChanges [
-	^ codeEditor text asString ~= self savedSource asString
+	"The text differs from what was last loaded into the editor."
+
+	^ loadedSource notNil and: [ codeEditor text asString ~= loadedSource asString ]
+
 ]
 
 { #category : 'highlighting' }
@@ -250,13 +254,18 @@ DdLayoutCodeEditorPresenter >> methodToggle: aSelector pressed: aBoolean [
 
 { #category : 'actions' }
 DdLayoutCodeEditorPresenter >> refreshCode [
-	"Reads defaultLayout source from currentClass and sets it as the editor's text content."
+	"Shows the current source of the edited method. Edits not saved yet are only dropped when the user agrees."
 
 	| source |
 	currentClass ifNil: [ ^ self ].
-	   source := currentClass sourceCodeAt: self editedSelector ifAbsent: [ '' ].
+	source := currentClass sourceCodeAt: self editedSelector ifAbsent: [ '' ].
+	(self hasUnsavedChanges and: [ codeEditor text asString ~= source asString ]) ifTrue: [
+		(UIManager default confirm: 'The code area has unsaved changes to ' , self editedSelector
+			 , '. Drop them and show the current code?') ifFalse: [ ^ self ] ].
 	codeEditor text: source.
+	loadedSource := source.
 	codeEditor beForBehavior: currentClass
+
 ]
 
 { #category : 'highlighting' }
@@ -276,13 +285,37 @@ DdLayoutCodeEditorPresenter >> rehighlightSelection [
 
 { #category : 'actions' }
 DdLayoutCodeEditorPresenter >> saveCode [
-"Compiles the editor's current text onto currentClass and triggers a canvas preview refresh via the designer."
+	"Compiles the editor's text into the edited method and rebuilds everything shown from the class.
+	Syntax errors and unknown names are reported; an unknown lower-case name can be added as an
+	instance variable."
 
-	| source |
+	| source ast unknown others selected |
 	currentClass ifNil: [ ^ self ].
-	source := codeEditor text.
-	currentClass compile: source.
-	designer ifNotNil: [ designer workArea refreshPreview  ]
+	source := codeEditor text asString.
+	ast := [ OCParser parseMethod: source ]
+		       on: Error
+		       do: [ :error | ^ self inform: 'Syntax error: ' , error messageText , ' - nothing saved' ].
+	((ast respondsTo: #isFaulty) and: [ ast isFaulty ]) ifTrue: [
+		^ self inform: 'Syntax error - nothing saved' ].
+	ast selector = self editedSelector ifFalse: [
+		^ self inform: 'The method must stay ' , self editedSelector , ' - nothing saved' ].
+	unknown := self undeclaredNamesIn: ast.
+	others := unknown reject: [ :each | each first isLowercase ].
+	others ifNotEmpty: [ ^ self inform: 'Unknown names: ' , (', ' join: others) , ' - nothing saved' ].
+	unknown ifNotEmpty: [
+		(UIManager default confirm: currentClass name , ' has no variable ' , (', ' join: unknown)
+			 , '. Add it as an instance variable?') ifFalse: [ ^ self ].
+		unknown do: [ :each |
+			DdAddWidgetService new
+				presenterClass: currentClass;
+				addInstVar: each ] ].
+	selected := designer ifNotNil: [ :aDesigner | aDesigner selectedVarName ].
+	[ currentClass compile: source ]
+		on: Error
+		do: [ :error | ^ self inform: 'Not saved: ' , error messageText ].
+	loadedSource := currentClass sourceCodeAt: self editedSelector ifAbsent: [ source ].
+	designer ifNotNil: [ :aDesigner | aDesigner resyncSelecting: selected ]
+
 ]
 
 { #category : 'methods' }
@@ -294,17 +327,19 @@ DdLayoutCodeEditorPresenter >> savedSource [
 { #category : 'methods' }
 DdLayoutCodeEditorPresenter >> switchTo: aSelector [
 	"Shows aSelector in the editor. Unsaved edits of the method being left are only dropped when the
-	user agrees. The new text starts with nothing selected - or with the current selection of the
-	designer highlighted in it."
+	user agrees."
+
 	aSelector = self editedSelector ifTrue: [ ^ self ].
 	(self hasUnsavedChanges and: [
-		(UIManager default confirm: self editedSelector asString
-			, ' has unsaved changes. Switch and drop them?') not ]) ifTrue: [
-		^ self syncMethodToggles ].
+		 (UIManager default confirm:
+			  self editedSelector asString , ' has unsaved changes. Switch and drop them?') not ])
+		ifTrue: [ ^ self syncMethodToggles ].
 	editedSelector := aSelector.
+	loadedSource := nil.
 	self refreshCode.
 	self syncMethodToggles.
 	self rehighlightSelection
+
 ]
 
 { #category : 'methods' }
@@ -312,4 +347,27 @@ DdLayoutCodeEditorPresenter >> syncMethodToggles [
 	methodToggles ifNil: [ ^ self ].
 	methodToggles with: self class editableSelectors do: [ :toggle :selector |
 		toggle state: selector = self editedSelector ]
+]
+
+{ #category : 'actions' }
+DdLayoutCodeEditorPresenter >> undeclaredNamesIn: aMethodNode [
+	"Names used in aMethodNode that are neither temporaries, arguments, instance variables nor
+	known globals or class variables."
+
+	| declared used instVars |
+	declared := Set new.
+	declared addAll: (aMethodNode argumentNames collect: [ :each | each asString ]).
+	aMethodNode allChildren do: [ :node |
+		node isSequence ifTrue: [ declared addAll: (node temporaryNames collect: [ :each | each asString ]) ].
+		node isBlock ifTrue: [ declared addAll: (node argumentNames collect: [ :each | each asString ]) ] ].
+	used := Set new.
+	aMethodNode allChildren do: [ :node | node isVariable ifTrue: [ used add: node name asString ] ].
+	instVars := currentClass allInstVarNames collect: [ :each | each asString ].
+	^ (used reject: [ :each |
+		   (declared includes: each) or: [
+			   (#( 'self' 'super' 'thisContext' 'nil' 'true' 'false' ) includes: each) or: [
+				   (instVars includes: each) or: [
+					   (currentClass bindingOf: each asSymbol) ifNil: [ false ] ifNotNil: [ :binding |
+						   (binding isKindOf: UndeclaredVariable) not ] ] ] ] ]) asSortedCollection asArray
+
 ]

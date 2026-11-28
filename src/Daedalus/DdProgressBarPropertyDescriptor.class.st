@@ -22,32 +22,34 @@ Class {
 }
 
 { #category : 'building' }
-DdProgressBarPropertyDescriptor >> buildPanelFor: arg1 [
+DdProgressBarPropertyDescriptor >> buildPanelFor: aPresenter [
+	"Value is shown in percent; the bar keeps a fraction (fixedAt: 0..1)."
 
-	| tmp1 |
+	| panel core value |
 	valueInput := SpTextInputFieldPresenter new.
-	[ valueInput text: arg1 value asString ]
-		on: Error
-		do: [ ].
-	tmp1 := super buildPanelFor: arg1.
-	tmp1 layout
-		add: (self rowFor: 'Value (0-100)' input: valueInput)
-		expand: false.
-	^ tmp1
+	core := self innermostOf: aPresenter kindOf: SpProgressBarPresenter.
+	value := [ core value ] on: Error do: [ nil ].
+	value isNumber ifTrue: [ valueInput text: (value * 100) rounded asString ].
+	panel := super buildPanelFor: aPresenter.
+	panel layout add: (self rowFor: 'Value (0-100)' input: valueInput) expand: false.
+	^ panel
+
 ]
 
 { #category : 'collecting' }
-DdProgressBarPropertyDescriptor >> collectPropertiesWithVarName: arg1 [
+DdProgressBarPropertyDescriptor >> collectPropertiesWithVarName: varName [
 
-	| tmp1 |
-	tmp1 := super collectPropertiesWithVarName: arg1.
-	valueInput text ifNotEmpty: [ :arg2 |
-			| tmp3 |
-			tmp3 := DdKeywordProperties new.
-			tmp3
-				varName: arg1;
-				selector: 'value:';
-				value: arg2 asInteger.
-			tmp1 add: tmp3 yourself ].
-	^ tmp1
+	| result |
+	result := super collectPropertiesWithVarName: varName.
+	valueInput text asString trim ifNotEmpty: [ :text |
+		| number |
+		number := [ text asNumber ] on: Error do: [ nil ].
+		number isNumber ifTrue: [
+			result add: (DdKeywordProperties new
+					 varName: varName;
+					 selector: 'fixedAt:';
+					 value: ((number max: 0) min: 100) / 100.0;
+					 yourself) ] ].
+	^ result
+
 ]

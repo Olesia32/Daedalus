@@ -78,13 +78,24 @@ DdLayoutHistory >> checkpoint [
 
 { #category : 'private' }
 DdLayoutHistory >> currentSnapshot [
+	"The tracked methods and the instance variables of the class."
 
-	| tmp1 |
-	tmp1 := Dictionary new.
-	self class trackedSelectors do: [ :arg1 |
-			tmp1 at: arg1 put: ((targetClass includesSelector: arg1) ifTrue: [
-					 (targetClass >> arg1) sourceCode ]) ].
-	^ tmp1
+	| snapshot |
+	snapshot := Dictionary new.
+	self class trackedSelectors do: [ :each |
+		snapshot at: each put: ((targetClass includesSelector: each) ifTrue: [ (targetClass >> each) sourceCode ]) ].
+	snapshot at: #'_instVars' put: (targetClass instVarNames collect: [ :each | each asString ]) asArray.
+	^ snapshot
+
+]
+
+{ #category : 'private' }
+DdLayoutHistory >> isReferenced: aName [
+	"Cautious: any method of the class or its subclasses whose source mentions aName keeps it."
+
+	^ targetClass withAllSubclasses anySatisfy: [ :each |
+		  each methods anySatisfy: [ :method | method sourceCode includesSubstring: aName ] ]
+
 ]
 
 { #category : 'actions' }
@@ -104,18 +115,47 @@ DdLayoutHistory >> redoSize [
 ]
 
 { #category : 'private' }
-DdLayoutHistory >> restore: arg1 [
+DdLayoutHistory >> removeInstVarsNotIn: wanted [
 
-	arg1 keysAndValuesDo: [ :arg2 :arg3 |
-			arg3
-				ifNil: [
-						(targetClass includesSelector: arg2) ifTrue: [
-							targetClass removeSelector: arg2 ] ]
+	(targetClass instVarNames collect: [ :each | each asString ]) do: [ :each |
+		((wanted includes: each) or: [ self isReferenced: each ]) ifFalse: [
+			targetClass removeInstVarNamed: each ] ]
+
+]
+
+{ #category : 'private' }
+DdLayoutHistory >> restore: aSnapshot [
+	"Instance variables first (a rename is undone by renaming back), then the methods, then variables
+	the restored state does not have and nothing refers to any more."
+
+	| wanted |
+	wanted := aSnapshot at: #'_instVars' ifAbsent: [ nil ].
+	wanted ifNotNil: [ self restoreInstVars: wanted ].
+	aSnapshot keysAndValuesDo: [ :selector :source |
+		selector = #'_instVars' ifFalse: [
+			source
+				ifNil: [ (targetClass includesSelector: selector) ifTrue: [ targetClass removeSelector: selector ] ]
 				ifNotNil: [
-						((targetClass includesSelector: arg2) and: [
-							 (targetClass >> arg2) sourceCode = arg3 ]) ifFalse: [
-							targetClass compile: arg3 ] ] ].
+					((targetClass includesSelector: selector) and: [ (targetClass >> selector) sourceCode = source ])
+						ifFalse: [ targetClass compile: source ] ] ] ].
+	wanted ifNotNil: [ self removeInstVarsNotIn: wanted ].
 	lastSnapshot := self currentSnapshot
+
+]
+
+{ #category : 'private' }
+DdLayoutHistory >> restoreInstVars: wanted [
+
+	| current missing extra |
+	current := targetClass instVarNames collect: [ :each | each asString ].
+	missing := wanted reject: [ :each | current includes: each ].
+	extra := current reject: [ :each | wanted includes: each ].
+	(missing size = 1 and: [ extra size = 1 ]) ifTrue: [
+		^ [ (RBRenameInstanceVariableRefactoring rename: extra first to: missing first in: targetClass) execute ]
+			  on: Error
+			  do: [ targetClass addInstVarNamed: missing first ] ].
+	missing do: [ :each | targetClass addInstVarNamed: each ]
+
 ]
 
 { #category : 'initialization' }

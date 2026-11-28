@@ -44,52 +44,69 @@ DdGroupPropertyDescriptor >> addSelectionPropertiesTo: result varName: varName [
 ]
 
 { #category : 'adding' }
-DdGroupPropertyDescriptor >> addSpecificFieldsTo: aPanel for: aPresenter [ 
+DdGroupPropertyDescriptor >> addSpecificFieldsTo: aPanel for: aPresenter [
+	"The values come from the group itself, not from a PresenterDecorator around it (whose title is
+	the window title)."
 
-    titleInput := SpTextInputFieldPresenter new.
-    columnCountInput := SpTextInputFieldPresenter new.
-    showTitleCheckbox := SpCheckBoxPresenter new label: 'Show title'.
-    showFrameCheckbox := SpCheckBoxPresenter new label: 'Show frame'.
+	| group |
+	group := self innermostOf: aPresenter kindOf: AbstractSelectableGroupPresenter.
+	titleInput := SpTextInputFieldPresenter new.
+	columnCountInput := SpTextInputFieldPresenter new.
+	showTitleCheckbox := SpCheckBoxPresenter new label: 'Show title'.
+	showFrameCheckbox := SpCheckBoxPresenter new label: 'Show frame'.
+	[ group title ifNotNil: [ :title | titleInput text: title asString ] ] on: Error do: [ ].
+	[ columnCountInput text: group columnCount asString ] on: Error do: [ ].
+	[ showTitleCheckbox state: group showTitle == true ] on: Error do: [ ].
+	[ showFrameCheckbox state: group showFrame == true ] on: Error do: [ ].
+	titleInput propertyAt: #ddLoaded put: titleInput text asString.
+	showTitleCheckbox propertyAt: #ddLoaded put: showTitleCheckbox state.
+	showFrameCheckbox propertyAt: #ddLoaded put: showFrameCheckbox state.
+	aPanel
+		add: (self rowFor: 'Title' input: titleInput) expand: false;
+		add: (self rowFor: 'Columns' input: columnCountInput) expand: false;
+		add: showTitleCheckbox expand: false;
+		add: showFrameCheckbox expand: false.
+	self addItemsFieldsTo: aPanel for: aPresenter.
+	self addSelectionFieldsTo: aPanel for: aPresenter
 
-    [ titleInput text: aPresenter title ] on: Error do: [ ].
-    [ columnCountInput text: aPresenter columnCount asString ] on: Error do: [ ].
-    [ showTitleCheckbox state: aPresenter showTitle ] on: Error do: [ ].
-    [ showFrameCheckbox state: aPresenter showFrame ] on: Error do: [ ].
-
-    aPanel
-        add: (self rowFor: 'Title' input: titleInput) expand: false;
-        add: (self rowFor: 'Columns' input: columnCountInput) expand: false;
-        add: showTitleCheckbox expand: false;
-        add: showFrameCheckbox expand: false.
-
-    self addItemsFieldsTo: aPanel for: aPresenter.
-    self addSelectionFieldsTo: aPanel for: aPresenter.
 ]
 
 { #category : 'collecting' }
-DdGroupPropertyDescriptor >> collectPropertiesWithVarName: varName [ 
+DdGroupPropertyDescriptor >> collectPropertiesWithVarName: varName [
+	"title:, showTitle: and showFrame: only when they were changed (an untouched group keeps its
+	default title instead of getting it written into the code)."
 
-    | result |
-    result := super collectPropertiesWithVarName: varName.
+	| result |
+	result := super collectPropertiesWithVarName: varName.
+	(titleInput text asString trim ~= (titleInput propertyAt: #ddLoaded ifAbsent: [ '' ]) asString trim)
+		ifTrue: [ titleInput text asString trim ifNotEmpty: [ :text |
+		result add: (DdKeywordProperties new
+				 varName: varName;
+				 selector: 'title:';
+				 value: text;
+				 yourself) ] ].
+	columnCountInput text asString trim ifNotEmpty: [ :text |
+		result add: (DdKeywordProperties new
+				 varName: varName;
+				 selector: 'columnCount:';
+				 value: text asInteger;
+				 yourself) ].
+	showTitleCheckbox state = (showTitleCheckbox propertyAt: #ddLoaded ifAbsent: [ nil ]) ifFalse: [
+		result add: (DdKeywordProperties new
+				 varName: varName;
+				 selector: 'showTitle:';
+				 value: showTitleCheckbox state;
+				 yourself) ].
+	showFrameCheckbox state = (showFrameCheckbox propertyAt: #ddLoaded ifAbsent: [ nil ]) ifFalse: [
+		result add: (DdKeywordProperties new
+				 varName: varName;
+				 selector: 'showFrame:';
+				 value: showFrameCheckbox state;
+				 yourself) ].
+	self collectItemsPropertiesWith: varName into: result.
+	self addSelectionPropertiesTo: result varName: varName.
+	^ result
 
-    titleInput text ifNotEmpty: [ :v |
-        result add: (DdKeywordProperties new
-            varName: varName; selector: 'title:'; value: v; yourself) ].
-
-    columnCountInput text ifNotEmpty: [ :v |
-        result add: (DdKeywordProperties new
-            varName: varName; selector: 'columnCount:'; value: v asInteger; yourself) ].
-
-    result add: (DdKeywordProperties new
-        varName: varName; selector: 'showTitle:'; value: showTitleCheckbox state; yourself).
-
-    result add: (DdKeywordProperties new
-        varName: varName; selector: 'showFrame:'; value: showFrameCheckbox state; yourself).
-
-    self collectItemsPropertiesWith: varName into: result.
-    self addSelectionPropertiesTo: result varName: varName.
-
-    ^ result
 ]
 
 { #category : 'updating' }

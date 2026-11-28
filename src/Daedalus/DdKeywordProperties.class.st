@@ -39,27 +39,23 @@ DdKeywordProperties >> patchSource: anAst [
 	| matches newNode initNode |
 	matches := OrderedCollection new.
 	anAst body statements do: [ :stmt |
-			(stmt isMessage or: [ stmt isCascade ]) ifTrue: [
-					matches addAll: ((stmt isCascade
-							  ifTrue: [ stmt messages ]
-							  ifFalse: [ { stmt } ]) select: [ :msg |
-								 msg receiver isVariable and: [
-									 msg receiver name = varName and: [
-										 msg selector = selector asSymbol ] ] ]) ] ].
+		(stmt isMessage or: [ stmt isCascade ]) ifTrue: [
+			matches addAll: ((stmt isCascade
+					  ifTrue: [ stmt messages ]
+					  ifFalse: [ { stmt } ]) select: [ :msg |
+					 msg receiver isVariable and: [
+						 msg receiver name = varName and: [ msg selector = selector asSymbol ] ] ]) ] ].
 	matches ifNotEmpty: [
-			matches do: [ :msg |
-					msg arguments first replaceWith:
-						(OCParser parseExpression: value printString) ].
-			^ anAst ].
+		matches do: [ :msg | msg arguments first replaceWith: (OCParser parseExpression: self valueSource) ].
+		^ anAst ].
 	initNode := anAst body statements
-		            detect: [ :stmt |
-		            stmt isAssignment and: [ stmt variable name = varName ] ]
+		            detect: [ :stmt | stmt isAssignment and: [ stmt variable name = varName ] ]
 		            ifNone: [ nil ].
 	initNode ifNil: [ ^ anAst ].
-	newNode := OCParser parseExpression:
-		           varName , ' ' , selector , ' ' , value printString.
+	newNode := OCParser parseExpression: varName , ' ' , selector , ' ' , self valueSource.
 	anAst body addNode: newNode after: initNode.
 	^ anAst
+
 ]
 
 { #category : 'accessing' }
@@ -84,4 +80,12 @@ DdKeywordProperties >> value1 [
 DdKeywordProperties >> value: arg1 [
 
 	value := arg1
+]
+
+{ #category : 'translating' }
+DdKeywordProperties >> valueSource [
+	"The argument as code."
+
+	^ value printString
+
 ]
