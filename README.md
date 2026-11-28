@@ -1,48 +1,41 @@
-# Daedalus
+<h1 align="center">Daedalus</h1>
 
-![Pharo](https://img.shields.io/badge/Pharo-13-blue)
-![Spec2](https://img.shields.io/badge/Spec-2-orange)
-![Status](https://img.shields.io/badge/status-research-green)
-![License](https://img.shields.io/badge/license-MIT-lightgrey)
+<p align="center">
+  <b>A visual interface designer for Spec 2 in Pharo</b><br>
+  Draw your presenter, and the designer writes the Smalltalk code for it.
+</p>
 
-Daedalus is a visual UI designer for the Pharo environment built on top of Spec 2.
+<p align="center">
+  <img src="https://img.shields.io/badge/Pharo-13-blue" alt="Pharo 13">
+  <img src="https://img.shields.io/badge/Spec-2-orange" alt="Spec 2">
+  <img src="https://img.shields.io/badge/status-research-green" alt="Status: research">
+  <img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="License: MIT">
+</p>
 
-It allows developers to visually create and edit interfaces, modify component properties, and automatically generate presenter source code directly inside the live image.
+<p align="center">
+  <img src="images/designer.png" alt="The Daedalus designer editing a registration form" width="760">
+</p>
 
-## Features
+---
 
-- Visual interface designer for Spec 2
-- Live preview of presenters
-- AST-based source code generation
-- Property editor
-- Widget palette
-- Layout editor
-- Calypso integration
-- Runtime presenter modification
+Building a Spec 2 interface by hand is a loop: edit `initializePresenters` and `defaultLayout`, open the presenter, look at it, go back to the code. For a small form that's fine. Once you have nested boxes, a grid and a couple of splitters, it gets tedious.
 
-## Technologies
+With Daedalus you build the same interface on a live canvas. Drag widgets in, arrange them in containers, set their properties in a panel, and every change lands in your presenter class as ordinary Smalltalk code. There's no separate file format, no hidden generated classes and no runtime dependency. Close the designer and you're left with a plain `SpPresenter` subclass that you can keep editing by hand.
 
-- Pharo
-- Smalltalk
-- Spec 2
-- Morphic
-- OpalCompiler
-- Refactoring-Core
+## Highlights
 
-## Architecture
-
-The designer consists of four main areas:
-
-- Widget Palette
-- Canvas Preview
-- Property Panel
-- Layout Editor
-
-Daedalus modifies `initializePresenters` and `defaultLayout` methods directly using AST transformations.
+- **A live canvas.** The preview is your real presenter running in the image, so what you see is what your users will get.
+- **Drag and drop.** Drag widgets from the palette onto the canvas, move them between containers, and resize them with handles.
+- **Spec 2 layouts.** Supports box, paned, grid, absolute, scroll, overlay and frame layouts, and lets you nest them in any combination.
+- **Code stays the source of truth.** Every edit changes `initializePresenters` and `defaultLayout` directly. You can also edit both methods in the designer's code area, and the canvas follows.
+- **It respects hand-written code.** Code that the designer does not understand is kept as it is and shown in the structure tree as `<other>`.
+- **Undo and redo** for every change to the form (`Ctrl+Z`, `Ctrl+Shift+Z` / `Ctrl+Y`).
+- **Built into the browser.** Right-click any `SpPresenter` subclass in Calypso and choose **Open in Daedalus**.
+- **Optional AI assistant.** Describe a form in plain words ("a feedback form with a rating") and the assistant builds it, or asks for a change to the current one. Works with Gemini, OpenAI, Anthropic Claude, Groq, OpenRouter, a local Ollama or any other OpenAI-compatible server.
 
 ## Installation
 
-Daedalus depends on [SpecComponentsLibrary](https://github.com/Olesia32/pharo-spec-components). Both are loaded automatically via Metacello.
+You need **Pharo 13**. Open a Playground and run:
 
 ```smalltalk
 Metacello new
@@ -50,3 +43,44 @@ Metacello new
     repository: 'github://Olesia32/Daedalus:master/src';
     load.
 ```
+
+This also loads [SpecComponentsLibrary](https://github.com/Olesia32/pharo-spec-components), which supplies the extra widgets in the palette (radio and checkbox groups, date and time pickers).
+
+To add the AI assistant, also load the `DaedalusAI` baseline:
+
+```smalltalk
+Metacello new
+    baseline: 'DaedalusAI';
+    repository: 'github://Olesia32/Daedalus:master/src';
+    load.
+```
+
+Without it the designer works as usual, and only the **AI** tab stays empty.
+
+## Documentation
+
+Once Daedalus is installed, right-click any `SpPresenter` subclass in the system browser and choose **Open in Daedalus**, or evaluate `DaedalusApplication runOn: MyPresenter`.
+
+Everything else is in the **[User Guide](docs/guide.md)**: a first form step by step, the designer window, containers, properties, working with code, the AI assistant, and guidelines.
+
+## Supported widgets
+
+| Group | Widgets |
+|---|---|
+| Basic | Button, Label, Text Input, Text Area, Checkbox |
+| Lists and choice | List, Combobox, Group of radio buttons, Group of checkboxes |
+| Values | Slider, Progress bar, Date picker, Time picker |
+| Containers | Vertical / horizontal box, Vertical / horizontal paned, Grid, Absolute layout, Scroll, Overlay, Frame |
+
+## Repository layout
+
+| Package | What it is |
+|---|---|
+| `Daedalus` | The designer itself |
+| `Daedalus-AbsoluteLayout` | An absolute (pixel-position) layout for Spec 2, used by the designer and available to your presenters |
+| `Daedalus-AI` | The optional AI assistant |
+| `BaselineOfDaedalus`, `BaselineOfDaedalusAI` | Metacello baselines |
+
+## Project status
+
+Daedalus was developed as part of a master's thesis on visual programming tools for Pharo. It is a research project: it is usable for real forms, but expect rough edges.
