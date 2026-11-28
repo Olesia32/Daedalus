@@ -119,6 +119,19 @@ DdBoxNode >> cascade: aNode [
 	cascade := aNode
 ]
 
+{ #category : 'editing' }
+DdBoxNode >> cascadeIndexForAppending [
+	"Where a new add-message goes in the cascade: before the trailing yourself (so the cascade still
+	ends with yourself), or at the end when there is none."
+
+	| messages |
+	messages := cascade messages.
+	^ (messages notEmpty and: [ messages last selector = #yourself ])
+		  ifTrue: [ messages size ]
+		  ifFalse: [ messages size + 1 ]
+
+]
+
 { #category : 'constraints' }
 DdBoxNode >> childIsPlacedAtEnd: aChild [
 

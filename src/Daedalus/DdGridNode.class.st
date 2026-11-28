@@ -163,10 +163,9 @@ DdGridNode >> constraintValuesOf: aChild [
 
 { #category : 'editing' }
 DdGridNode >> insertChildDirectly: aNode [
-"Splices aNode straight into this grid's cascade and children, without the canAcceptChild guard
-that blocks the generic index-based path: aNode's own add-message already carries its exact
-cell (built by the caller), so there is nothing left to decide here. A grid's children have no
-meaningful order among themselves, so this simply appends."
+	"Splices aNode straight into this grid's cascade and children, without the canAcceptChild guard:
+	aNode's own add-message already carries its exact cell. The message goes before the trailing
+	yourself. A grid's children have no meaningful order among themselves."
 
 	| message |
 	message := OCMessageNode
@@ -174,11 +173,12 @@ meaningful order among themselves, so this simply appends."
 		           selector: aNode addSelector
 		           arguments: aNode addMessage arguments asArray.
 	message parent: cascade.
-	cascade messages addLast: message.
+	cascade messages add: message beforeIndex: self cascadeIndexForAppending.
 	aNode addMessage: message.
 	aNode parent: self.
 	children addLast: aNode.
 	^ aNode
+
 ]
 
 { #category : 'cells' }

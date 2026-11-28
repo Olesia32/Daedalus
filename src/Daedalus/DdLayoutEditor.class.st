@@ -184,6 +184,21 @@ DdLayoutEditor >> constraintValuesAt: arg1 [
 	^ tmp1 parent constraintValuesOf: tmp1
 ]
 
+{ #category : 'private' }
+DdLayoutEditor >> dropInnerYourselfIn: aCascade [
+	"A yourself that is not the last message of a cascade does nothing. It is dropped as long as the
+	cascade keeps at least two messages (with fewer it would no longer be a cascade)."
+
+	| inner |
+	[
+	inner := aCascade messages allButLast
+		         detect: [ :each | each selector = #yourself ]
+		         ifNone: [ nil ].
+	inner notNil and: [ aCascade messages size > 2 ] ] whileTrue: [
+		aCascade messages removeAt: (aCascade messages identityIndexOf: inner) ]
+
+]
+
 { #category : 'grid' }
 DdLayoutEditor >> gridAddMessageFor: anArgumentNode cell: aCell span: aSpanOrNil [
 "A detached add:atPoint:[span:] message for anArgumentNode - always the modern selector."
@@ -494,9 +509,13 @@ DdLayoutEditor >> removeMessage: arg1 fromCascade: arg2 [
 
 { #category : 'private' }
 DdLayoutEditor >> reparse [
-"The model is a snapshot: after every edit it is rebuilt from the formatted source."
+	"The model is a snapshot: after every edit it is rebuilt from the formatted source. A yourself
+	left in the middle of a cascade (e.g. by the 'SpScrollableLayout new yourself; yourself' template
+	once a child is added) is dropped first."
 
+	ast allChildren do: [ :node | node isCascade ifTrue: [ self dropInnerYourselfIn: node ] ].
 	self setSource: ast formattedCode
+
 ]
 
 { #category : 'accessing' }
@@ -789,45 +808,55 @@ DdLayoutEditor >> valueOf: aProperty at: aPath [
 		  ifFalse: [ nil ]
 ]
 
-{ #category : 'containers' }
+{ #category : 'editing' }
 DdLayoutEditor >> wrapAt: aPath in: aKind [
-"Replaces the node at aPath with a new container that holds it. The container takes the place
-and the constraints of the node in its parent (expand:, width: ...); the node becomes a plain
-child - or, in a grid, the child of its first cell. Answers aPath, where the container now is."
+	"Replaces the node at aPath with a new container that holds it. The container takes the place
+	and the constraints of the node in its parent (expand:, width: ...); the node becomes a plain
+	child - in a grid the child of its first cell, in an absolute layout a child at 0 @ 0.
+	Answers aPath, where the container now is."
 
-	| node parent index container originalMessage containerMessage plainMessage isGrid |
+	| node parent index container originalMessage containerMessage plainMessage isGrid isAbsolute |
 	node := self nodeAt: aPath.
 	parent := node parent.
 	parent ifNil: [ ^ self error: 'Cannot wrap the root' ].
 	index := parent children identityIndexOf: node.
 	container := self newContainerNodeOfKind: aKind.
 	isGrid := container isKindOf: DdGridNode.
+	isAbsolute := container isKindOf: DdAbsoluteNode.
 	originalMessage := node addMessage.
 	parent removeChild: node.
 	containerMessage := OCMessageNode
 		                    receiver: (OCVariableNode named: 'layout')
 		                    selector: originalMessage selector
-		                    arguments:
-			                    { container addMessage arguments first }
+		                    arguments: { container addMessage arguments first }
 			                    , originalMessage arguments allButFirst asArray.
 	container addMessage: containerMessage.
 	plainMessage := isGrid
 		                ifTrue: [
-				                self
-					                gridAddMessageFor:
-					                originalMessage arguments first
-					                cell: 1 @ 1
-					                span: nil ]
+			                self
+				                gridAddMessageFor: originalMessage arguments first
+				                cell: 1 @ 1
+				                span: nil ]
 		                ifFalse: [
-				                OCMessageNode
-					                receiver: (OCVariableNode named: 'layout')
-					                selector: #add:
-					                arguments: { originalMessage arguments first } ].
+			                isAbsolute
+				                ifTrue: [
+					                OCMessageNode
+						                receiver: (OCVariableNode named: 'layout')
+						                selector: #add:atPoint:
+						                arguments: {
+								                originalMessage arguments first.
+								                (OCParser parseExpression: '0 @ 0') } ]
+				                ifFalse: [
+					                OCMessageNode
+						                receiver: (OCVariableNode named: 'layout')
+						                selector: #add:
+						                arguments: { originalMessage arguments first } ] ].
 	node addMessage: plainMessage.
 	parent insertChild: container at: index.
-	isGrid
+	(isGrid or: [ isAbsolute ])
 		ifTrue: [ container insertChildDirectly: node ]
 		ifFalse: [ container insertChild: node at: 1 ].
 	self reparse.
 	^ aPath
+
 ]

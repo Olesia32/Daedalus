@@ -137,10 +137,8 @@ position:/extent:/bounds: in the block."
 
 { #category : 'editing' }
 DdAbsoluteNode >> insertChildDirectly: aNode [
-"Splices aNode straight into this layout's cascade and children, without the canAcceptChild guard -
-mirrors DdGridNode>>insertChildDirectly:. aNode's own add-message already carries its exact
-position/extent (built by the caller). Children are in drawing order (last added is on top), so
-this appends."
+	"As DdGridNode>>insertChildDirectly:. Children are in drawing order (last added is on top): the
+	message goes after the other children but before the trailing yourself."
 
 	| message |
 	message := OCMessageNode
@@ -148,11 +146,12 @@ this appends."
 		           selector: aNode addSelector
 		           arguments: aNode addMessage arguments asArray.
 	message parent: cascade.
-	cascade messages addLast: message.
+	cascade messages add: message beforeIndex: self cascadeIndexForAppending.
 	aNode addMessage: message.
 	aNode parent: self.
 	children addLast: aNode.
 	^ aNode
+
 ]
 
 { #category : 'testing' }
