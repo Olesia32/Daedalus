@@ -28,7 +28,8 @@ Class {
 		'varNameInput',
 		'descriptor',
 		'applyButton',
-		'descriptorPanel'
+		'descriptorPanel',
+		'layoutPagePresenter'
 	],
 	#category : 'Daedalus-Daedalus-UI',
 	#package : 'Daedalus',
@@ -37,21 +38,34 @@ Class {
 
 { #category : 'layout' }
 DdPropertyPanelPresenter >> applyChanges [
+	"One Apply for the three tabs: the Properties and Style tabs first, then the Layout tab when it was
+	changed (its own apply rebuilds the canvas and selects the widget again)."
+
+	| layoutPage |
+	layoutPage := self pendingLayoutPage.
+	self applyPropertiesAndStyle ifFalse: [ ^ self ].
+	layoutPage ifNotNil: [ :page | page apply ]
+
+]
+
+{ #category : 'layout' }
+DdPropertyPanelPresenter >> applyPropertiesAndStyle [
 	"Renames the variable (after checking the new name), compiles the edited properties into
 	initializePresenters and shows them on the canvas. After a rename everything shown from the class
-	is rebuilt: the old canvas instance and the tree still know the old name."
+	is rebuilt. Answers false when nothing may be applied (a refused name)."
 
 	| propsList builder source varName newVarName needsRefresh renamed problem designer |
-	descriptor ifNil: [ ^ self ].
+	descriptor ifNil: [ ^ true ].
 	varName := self varNameForSubPresenter.
-	varName ifNil: [ ^ self ].
+	varName ifNil: [ ^ true ].
 	newVarName := varNameInput text trim.
 	renamed := false.
 	(newVarName notEmpty and: [ newVarName ~= varName ]) ifTrue: [
 		problem := self validateNewVarName: newVarName.
 		problem ifNotNil: [
 			varNameInput text: varName.
-			^ self inform: problem ].
+			self inform: problem.
+			^ false ].
 		DdRenameVarService new renameIn: editedClass from: varName to: newVarName.
 		varName := newVarName.
 		renamed := true ].
@@ -74,8 +88,11 @@ DdPropertyPanelPresenter >> applyChanges [
 					needsRefresh ifTrue: [ canvas refreshPreview ] ] ] ].
 	renamed ifTrue: [
 		designer := canvas ifNotNil: [ :aCanvas | aCanvas designer ].
-		designer ifNotNil: [ ^ designer resyncSelecting: varName ] ].
-	self refreshCodeEditor
+		designer ifNotNil: [
+			designer resyncSelecting: varName.
+			^ true ] ].
+	self refreshCodeEditor.
+	^ true
 
 ]
 
@@ -129,20 +146,19 @@ DdPropertyPanelPresenter >> isSimpleCreation: anExpression [
 
 { #category : 'layout' }
 DdPropertyPanelPresenter >> layoutPage [
-"Content of the Layout tab: built by the designer from the selected widget's node."
+	"Content of the Layout tab: built by the designer from the selected widget's node. Kept, so that
+	the panel's Apply also writes it."
 
 	| designer path |
 	designer := canvas ifNotNil: [ :aCanvas | aCanvas designer ].
-	designer ifNil: [
-			^ SpLabelPresenter new
-				  label: 'No layout information';
-				  yourself ].
+	designer ifNil: [ ^ layoutPagePresenter := SpLabelPresenter new label: 'No layout information'; yourself ].
 	path := designer selectedNodePath.
 	path ifNil: [
-			^ SpLabelPresenter new
-				  label: 'This widget is not placed by defaultLayout';
-				  yourself ].
-	^ designer layoutPageForPath: path
+		^ layoutPagePresenter := SpLabelPresenter new
+			                         label: 'This widget is not placed by defaultLayout';
+			                         yourself ].
+	^ layoutPagePresenter := designer layoutPageForPath: path
+
 ]
 
 { #category : 'styling' }
@@ -189,11 +205,23 @@ DdPropertyPanelPresenter >> notStyleablePage [
 
 ]
 
+{ #category : 'layout' }
+DdPropertyPanelPresenter >> pendingLayoutPage [
+	"The Layout page of the selected widget when something was changed in it, else nil."
+
+	^ ((layoutPagePresenter isKindOf: DdLayoutPropertiesPresenter) and: [ layoutPagePresenter hasChanges ])
+		  ifTrue: [ layoutPagePresenter ]
+		  ifFalse: [ nil ]
+
+]
+
 { #category : 'testing' }
 DdPropertyPanelPresenter >> rebuildDescriptorPanel [
-	"As before, but a widget without styles gets an explanation and a 'Make styleable' button in its Style tab."
+	"As before, but a widget without styles gets an explanation and a 'Make styleable' button in its
+	Style tab. The Layout page of the previous selection is forgotten."
 
 	| currentDescriptor currentPresenter |
+	layoutPagePresenter := nil.
 	subPresenter ifNil: [ ^ self ].
 	currentPresenter := subPresenter.
 	currentDescriptor := DdPropertyDescriptor forPresenter: currentPresenter.

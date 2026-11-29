@@ -112,3 +112,11 @@ DdTimePickerPropertyDescriptor >> collectPropertiesWithVarName: varName [
 
 	^ result
 ]
+
+{ #category : 'colors' }
+DdTimePickerPropertyDescriptor >> isColorInput: anInput [
+
+	^ (super isColorInput: anInput) or: [
+		  anInput notNil and: [ anInput == mainColorInput or: [ anInput == additionColorInput ] ] ]
+
+]

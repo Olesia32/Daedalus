@@ -16,7 +16,6 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'label',
-		'icon',
 		'presenterClass',
 		'propertyDescriptor'
 	],
@@ -24,12 +23,6 @@ Class {
 	#package : 'Daedalus',
 	#tag : 'Daedalus-DataModel'
 }
-
-{ #category : 'accessing' }
-DdWidgetDescriptor >> icon [
-
-	^ icon
-]
 
 { #category : 'accessing' }
 DdWidgetDescriptor >> initExpression [
@@ -45,11 +38,10 @@ DdWidgetDescriptor >> label [
 ]
 
 { #category : 'initialization' }
-DdWidgetDescriptor >> label: arg1 icon: arg2 presenter: arg3 [
+DdWidgetDescriptor >> label: arg1 presenter: arg3 [
 
 	label := arg1.
-	icon := arg2.
-	presenterClass := arg3.
+	presenterClass := arg3
 ]
 
 { #category : 'accessing' }

@@ -59,7 +59,7 @@ DdBasePresenterPropertyDescriptor >> buildPanelFor: aPresenter [
 
 { #category : 'building' }
 DdBasePresenterPropertyDescriptor >> buildStylePanelFor: aPresenter [
-"Builds and returns a presenter with all common style fields (font size, colors, border, bold, italic, width, height)."
+	"Font size, colours, border, bold, italic. The size is set in the Layout tab."
 
 	| styleLayout |
 	fontSizeInput ifNil: [ self initializeFieldsFor: aPresenter ].
@@ -67,26 +67,44 @@ DdBasePresenterPropertyDescriptor >> buildStylePanelFor: aPresenter [
 	styleLayout
 		add: (self rowFor: 'Font size' input: fontSizeInput) expand: false;
 		add: (self rowFor: 'Color' input: colorInput) expand: false;
-		add: (self rowFor: 'Background' input: backgroundColorInput)
-		expand: false;
-		add: (self rowFor: 'Border color' input: borderColorInput)
-		expand: false;
-		add: (self rowFor: 'Border width' input: borderWidthInput)
-		expand: false;
+		add: (self rowFor: 'Background' input: backgroundColorInput) expand: false;
+		add: (self rowFor: 'Border color' input: borderColorInput) expand: false;
+		add: (self rowFor: 'Border width' input: borderWidthInput) expand: false;
 		add: boldCheckbox expand: false;
 		add: italicCheckbox expand: false;
-		add: (self rowFor: 'Width' input: widthInput) expand: false;
-		add: (self rowFor: 'Height' input: heightInput) expand: false.
-
+		add: (SpLabelPresenter new label: 'Width, height: Layout tab'; yourself) expand: false.
 	^ SpPresenter new
 		  layout: styleLayout;
 		  yourself
+
+]
+
+{ #category : 'colors' }
+DdBasePresenterPropertyDescriptor >> chooseColorFor: anInput [
+	"Opens the colour picker on the colour of anInput. Ok writes it into the field as #RRGGBB.
+	Answers the dialog."
+
+	| picker dialog |
+	picker := SpColorPicker new.
+	picker whenColorChangedDo: [ :color | ].
+	picker setColor: ((self colorFrom: anInput text) ifNil: [ Color white ]).
+	dialog := picker asDialogWindow.
+	dialog
+		title: 'Choose a colour';
+		okAction: [
+			picker color ifNotNil: [ :color | anInput text: '#' , color asHexString ] ].
+	dialog open.
+	"initialExtent: is not honoured by this dialog: the window is sized once it is open"
+	dialog window ifNotNil: [ :window | window extent: 320 @ 440 ].
+	^ dialog
+
 ]
 
 { #category : 'collecting' }
 DdBasePresenterPropertyDescriptor >> collectPropertiesWithVarName: varName [
 	"One property per filled style field; a field that was loaded with a value and is now empty
-	removes its line. Nothing at all for a widget that has no styles."
+	removes its line. Nothing at all for a widget that has no styles. Width and height belong to the
+	Layout tab and are not collected here."
 
 	| result keyword |
 	result := OrderedCollection new.
@@ -123,9 +141,34 @@ DdBasePresenterPropertyDescriptor >> collectPropertiesWithVarName: varName [
 			 oppositeSelector: 'notItalic';
 			 state: italicCheckbox state;
 			 yourself).
-	keyword value: widthInput value: 'width:' value: [ :text | text asInteger ].
-	keyword value: heightInput value: 'height:' value: [ :text | text asInteger ].
 	^ result
+
+]
+
+{ #category : 'colors' }
+DdBasePresenterPropertyDescriptor >> colorButtonFor: anInput [
+
+	| button |
+	button := SpButtonPresenter new.
+	button
+		help: 'Choose a colour';
+		action: [ self chooseColorFor: anInput ].
+	self updateSwatch: button from: anInput.
+	anInput whenTextChangedDo: [ self updateSwatch: button from: anInput ].
+	anInput propertyAt: #ddSwatch put: button.
+	^ button
+
+]
+
+{ #category : 'colors' }
+DdBasePresenterPropertyDescriptor >> colorFrom: aString [
+	"The colour written as #RRGGBB (or RRGGBB) in aString, or nil."
+
+	| hex |
+	hex := (aString ifNil: [ '' ]) asString trimBoth copyWithout: $#.
+	(hex size = 6 and: [ hex allSatisfy: [ :each | each isDigit or: [ 'abcdefABCDEF' includes: each ] ] ])
+		ifFalse: [ ^ nil ].
+	^ [ Color fromHexString: hex ] on: Error do: [ nil ]
 
 ]
 
@@ -165,15 +208,40 @@ DdBasePresenterPropertyDescriptor >> initializeFieldsFor: aPresenter [
 
 ]
 
-{ #category : 'private' }
-DdBasePresenterPropertyDescriptor >> rowFor: arg1 input: arg2 [
-"Returns a left-to-right row layout with a fixed-width label and an input field, used to build uniform property rows."
+{ #category : 'colors' }
+DdBasePresenterPropertyDescriptor >> isColorInput: anInput [
 
-	| tmp2 |
-	tmp2 := SpBoxLayout newLeftToRight.
-	tmp2
+	^ anInput notNil and: [
+		  anInput == colorInput or: [ anInput == backgroundColorInput or: [ anInput == borderColorInput ] ] ]
+
+]
+
+{ #category : 'private' }
+DdBasePresenterPropertyDescriptor >> rowFor: aLabel input: anInput [
+	"A label and an input; a colour field also gets its swatch button."
+
+	| row |
+	row := SpBoxLayout newLeftToRight.
+	row
 		spacing: 4;
-		add: (SpLabelPresenter new label: arg1) width: 80;
-		add: arg2.
-	^ tmp2 yourself
+		add: (SpLabelPresenter new label: aLabel) width: 80;
+		add: anInput.
+	(self isColorInput: anInput) ifTrue: [ row add: (self colorButtonFor: anInput) width: 26 ].
+	^ row
+
+]
+
+{ #category : 'colors' }
+DdBasePresenterPropertyDescriptor >> updateSwatch: aButton from: anInput [
+	"The button shows the colour of the field; an empty or unreadable field shows an empty square."
+
+	| color form |
+	color := self colorFrom: anInput text.
+	form := Form extent: 14 @ 14 depth: 32.
+	form fillColor: (color ifNil: [ Color white ]).
+	form border: form boundingBox width: 1 fillColor: Color gray.
+	color ifNil: [
+		form getCanvas line: 2 @ 11 to: 11 @ 2 width: 1 color: Color gray ].
+	aButton icon: form
+
 ]
