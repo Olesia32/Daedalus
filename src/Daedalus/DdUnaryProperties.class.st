@@ -47,32 +47,23 @@ DdUnaryProperties >> oppositeSelector: aString [
     oppositeSelector := aString
 ]
 
-{ #category : 'accessing' }
+{ #category : 'translating' }
 DdUnaryProperties >> patchSource: anAst [
-	"Removes any existing call to selector or its opposite from anAst.
-    If state is true, inserts a fresh call after the variable's assignment node."
+	"Removes any existing call to selector or its opposite from anAst. If state is true, adds a fresh
+	call after the last line of the variable."
 
-	| toRemove initNode newNode |
+	| toRemove |
 	toRemove := anAst body statements select: [ :stmt |
-			            stmt isMessage and: [
-					            stmt receiver isVariable and: [
-							            stmt receiver name = varName and: [
-									            stmt selector = selector or: [
-										            oppositeSelector notNil and: [
-											            stmt selector = oppositeSelector ] ] ] ] ] ].
+		            stmt isMessage and: [
+			            stmt receiver isVariable and: [
+				            stmt receiver name = varName and: [
+					            stmt selector = selector or: [
+						            oppositeSelector notNil and: [ stmt selector = oppositeSelector ] ] ] ] ] ].
 	toRemove do: [ :node | anAst body removeNode: node ].
-
-	state ifFalse: [ ^ anAst ].
-
-	initNode := anAst body statements
-		            detect: [ :stmt |
-		            stmt isAssignment and: [ stmt variable name = varName ] ]
-		            ifNone: [ nil ].
-	initNode ifNil: [ ^ anAst ].
-
-	newNode := OCParser parseExpression: varName , ' ' , selector.
-	anAst body addNode: newNode after: initNode.
+	state == true ifFalse: [ ^ anAst ].
+	self insertStatement: (OCParser parseExpression: varName , ' ' , selector) into: anAst.
 	^ anAst
+
 ]
 
 { #category : 'accessing' }

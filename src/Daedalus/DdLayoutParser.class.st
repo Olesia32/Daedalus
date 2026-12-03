@@ -20,6 +20,33 @@ Class {
 }
 
 { #category : 'parsing' }
+DdLayoutParser >> cascadeForChain: anExpression [
+	"A layout written without a cascade - SpBoxLayout newTopToBottom, SpBoxLayout newTopToBottom
+	spacing: 5, (SpBoxLayout newTopToBottom add: a) yourself - as the cascade the designer edits
+	(factory m1; m2; ...; yourself). nil when anExpression is not such a chain."
+
+	| chain current factory messages |
+	anExpression isMessage ifFalse: [ ^ nil ].
+	chain := OrderedCollection new.
+	current := anExpression.
+	[ current isMessage and: [ (self isLayoutFactory: current) not ] ] whileTrue: [
+		chain addFirst: current.
+		current := current receiver ].
+	(self isLayoutFactory: current) ifFalse: [ ^ nil ].
+	factory := current copy.
+	messages := OrderedCollection new.
+	chain do: [ :each |
+		each selector = #yourself ifFalse: [
+			messages add: (OCMessageNode
+					 receiver: factory
+					 selector: each selector
+					 arguments: (each arguments collect: [ :arg | arg copy ])) ] ].
+	messages add: (OCMessageNode receiver: factory selector: #yourself arguments: #(  )).
+	^ OCCascadeNode messages: messages
+
+]
+
+{ #category : 'parsing' }
 DdLayoutParser >> containerClassFor: anExpression [
 "The node class for a layout cascade we understand, or nil."
 
@@ -68,6 +95,18 @@ DdLayoutParser >> isBoxCascade: anExpression [
 ]
 
 { #category : 'parsing' }
+DdLayoutParser >> isLayoutFactory: aNode [
+	"SpBoxLayout newTopToBottom, SpGridLayout new ... - a layout class sent a unary message."
+
+	^ aNode isMessage and: [
+		  aNode arguments isEmpty and: [
+			  aNode receiver isVariable and: [
+				  #( 'SpBoxLayout' 'SpGridLayout' 'DdAbsoluteLayout' 'SpScrollableLayout' 'SpOverlayLayout'
+				     'SpFrameLayout' 'SpPanedLayout' ) includes: aNode receiver name ] ] ]
+
+]
+
+{ #category : 'parsing' }
 DdLayoutParser >> parseBox: aCascade addMessage: aMessage [
 	| box |
 	box := DdBoxNode new
@@ -111,21 +150,26 @@ scroll and overlay)."
 
 { #category : 'parsing' }
 DdLayoutParser >> parseExpression: anExpression addMessage: aMessage [
-	| containerClass |
-	containerClass := self containerClassFor: anExpression.
+
+	| expression containerClass cascade |
+	expression := anExpression.
+	(self containerClassFor: expression) ifNil: [
+		cascade := self cascadeForChain: expression.
+		cascade ifNotNil: [
+			expression parent ifNotNil: [ :parent | parent replaceNode: expression withNode: cascade ].
+			expression := cascade ] ].
+	containerClass := self containerClassFor: expression.
 	containerClass ifNotNil: [
-			^ self
-				  parseContainer: containerClass
-				  cascade: anExpression
-				  addMessage: aMessage ].
-	(anExpression isVariable and: [ aMessage notNil ]) ifTrue: [
-			^ DdWidgetNode new
-				  addMessage: aMessage;
-				  yourself ].
+		^ self parseContainer: containerClass cascade: expression addMessage: aMessage ].
+	(expression isVariable and: [ aMessage notNil ]) ifTrue: [
+		^ DdWidgetNode new
+			  addMessage: aMessage;
+			  yourself ].
 	^ DdOpaqueNode new
-		  expression: anExpression;
+		  expression: expression;
 		  addMessage: aMessage;
 		  yourself
+
 ]
 
 { #category : 'parsing' }

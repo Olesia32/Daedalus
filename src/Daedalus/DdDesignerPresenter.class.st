@@ -42,8 +42,6 @@ Class {
 DdDesignerPresenter class >> emptyLayoutSource: aFactorySelector [
 
 	^ 'defaultLayout' , String cr , String cr , String tab , '^ SpBoxLayout ' , aFactorySelector
-	  , String cr , String tab , String tab , '  spacing: 5;' , String cr , String tab , String tab
-	  , '  yourself'
 
 ]
 
@@ -530,32 +528,13 @@ DdDesignerPresenter >> paletteDropped: aDescriptor on: aDropTarget [
 
 { #category : 'initialization' }
 DdDesignerPresenter >> prepareLayoutOf: aClass [
-	"A class without defaultLayout gets an empty vertical box; an empty box written without a cascade
-	(SpBoxLayout newTopToBottom, maybe followed by yourself) gets the cascade the designer adds to."
+	"Only a class that has no layout at all gets one - an empty vertical box. A layout already written is
+	read as it is."
 
-	| source ast statements expression |
-	(aClass includesSelector: #defaultLayout) ifFalse: [
-		((aClass lookupSelector: #defaultLayout) methodClass instanceSide == SpAbstractPresenter and: [
-			 (aClass class lookupSelector: #defaultLayout) methodClass instanceSide == SpAbstractPresenter ])
-			ifTrue: [
-				aClass
-					compile: (self class emptyLayoutSource: 'newTopToBottom')
-					classified: 'layout' ].
-		^ self ].
-	source := aClass sourceCodeAt: #defaultLayout.
-	ast := [ OCParser parseMethod: source ] on: Error do: [ ^ self ].
-	statements := ast body statements.
-	(statements size = 1 and: [ statements first isReturn ]) ifFalse: [ ^ self ].
-	expression := statements first value.
-	[ expression isMessage and: [ expression selector = #yourself ] ] whileTrue: [
-		expression := expression receiver ].
-	(expression isMessage and: [
-		 expression arguments isEmpty and: [
-			 expression receiver isVariable and: [ expression receiver name = 'SpBoxLayout' ] ] ])
-		ifFalse: [ ^ self ].
-	aClass
-		compile: (self class emptyLayoutSource: expression selector)
-		classified: 'layout'
+	(aClass includesSelector: #defaultLayout) ifTrue: [ ^ self ].
+	((aClass lookupSelector: #defaultLayout) methodClass instanceSide == SpAbstractPresenter and: [
+		 (aClass class lookupSelector: #defaultLayout) methodClass instanceSide == SpAbstractPresenter ])
+		ifTrue: [ aClass compile: (self class emptyLayoutSource: 'newTopToBottom') classified: 'layout' ]
 
 ]
 

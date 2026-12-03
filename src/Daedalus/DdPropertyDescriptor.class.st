@@ -110,3 +110,23 @@ DdPropertyDescriptor >> innermostOf: aPresenter kindOf: aClass [
 	^ aPresenter
 
 ]
+
+{ #category : 'collecting' }
+DdPropertyDescriptor >> markApplied [
+	"The fields now show what is in the code: what each one remembers as loaded (#ddLoaded,
+	#ddHadItems) becomes its current value, so clearing it after this Apply removes the line."
+
+	1 to: self class instSize do: [ :index |
+		| each |
+		each := self instVarAt: index.
+		(each isKindOf: SpPresenter) ifTrue: [
+			(each propertyAt: #ddLoaded ifAbsent: [ nil ]) ifNotNil: [
+				each
+					propertyAt: #ddLoaded
+					put: ((each isKindOf: SpCheckBoxPresenter)
+							 ifTrue: [ each state ]
+							 ifFalse: [ each text asString ]) ].
+			(each propertyAt: #ddHadItems ifAbsent: [ nil ]) ifNotNil: [
+				each propertyAt: #ddHadItems put: each items notEmpty ] ] ]
+
+]

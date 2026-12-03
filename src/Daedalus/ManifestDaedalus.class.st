@@ -31,6 +31,13 @@ ManifestDaedalus class >> ruleEmptyExceptionHandlerRuleV1FalsePositive [
 ]
 
 { #category : 'code-critics' }
+ManifestDaedalus class >> ruleEqualsTrueRuleV1FalsePositive [
+
+	<ignoreForCoverage>
+	^ #(#(#(#RGMethodDefinition #(#DdUnaryProperties #patchSource: #false)) #'2026-12-03T13:01:51.3+02:00') )
+]
+
+{ #category : 'code-critics' }
 ManifestDaedalus class >> ruleStringConcatenationRuleV1FalsePositive [
 
 	<ignoreForCoverage>

@@ -45,14 +45,13 @@ DdFormSpecImporter class >> importInto: aClass from: aDictionary [
 
 { #category : 'importing' }
 DdFormSpecImporter >> compileProperties [
-	"DdKeywordProperties / DdUnaryProperties put a new message right after the variable's
-	assignment, so each widget's settings are handed over backwards to come out in order
-	(items: before itemSelected:)."
+	"Each widget's settings are handed over in their own order: a new message goes after the last line
+	of its variable (items: before itemSelected:)."
 
 	| properties |
 	properties := OrderedCollection new.
 	builder widgets do: [ :each |
-		each third reverseDo: [ :setting |
+		each third do: [ :setting |
 			properties add: (setting third = #flag
 					 ifTrue: [
 						 DdUnaryProperties new
@@ -70,6 +69,7 @@ DdFormSpecImporter >> compileProperties [
 	targetClass compile: (DdInitializeCodeBuilder new
 			 presenterClass: targetClass properties: properties;
 			 generate)
+
 ]
 
 { #category : 'importing' }
@@ -95,8 +95,9 @@ DdFormSpecImporter >> existingWidgetsOf: aClass [
 DdFormSpecImporter >> importInto: aClass from: aDictionary [
 	"Writes the description into aClass. A widget the class already has (same name, same type)
 	keeps its variable and its code, and gets only the props of the description; a new one gets
-	a variable and a line in initializePresenters. defaultLayout is replaced. When the
-	description has a problem nothing is changed. Answers the builder."
+	a variable and a line at the end of initializePresenters, in the order of the description.
+	defaultLayout is replaced. When the description has a problem nothing is changed. Answers
+	the builder."
 
 	| source service |
 	targetClass := aClass.
@@ -105,9 +106,7 @@ DdFormSpecImporter >> importInto: aClass from: aDictionary [
 	service := DdAddWidgetService new
 		           presenterClass: aClass;
 		           yourself.
-	"patchInitializePresenters: puts each new variable right after the super call: going
-	backwards leaves them in document order"
-	builder widgets reverseDo: [ :each |
+	builder widgets do: [ :each |
 		each fourth ifFalse: [
 			service addInstVar: each first.
 			service

@@ -45,17 +45,13 @@ DdTableColumnProperties >> label: anObject [
 ]
 
 { #category : 'translating' }
-DdTableColumnProperties >> patchSource: anAst [ 
-    | initNode newNode |
-    initNode := anAst body statements
-        detect: [ :stmt | stmt isAssignment and: [ stmt variable name = varName ] ]
-        ifNone: [ nil ].
-    initNode ifNil: [ ^ anAst ].
-    newNode := OCParser parseExpression: varName
-        , ' addColumn: (SpStringTableColumn title: '
-        , label printString
-        , ' evaluated: [ :p | p at: '
-        , key printString , ' ])'.
-    anAst body addNode: newNode after: initNode.
-    ^ anAst
+DdTableColumnProperties >> patchSource: anAst [
+	"Adds the column after the last line of the table, so the columns keep their order."
+
+	self
+		insertStatement: (OCParser parseExpression: varName , ' addColumn: (SpStringTableColumn title: '
+				 , label printString , ' evaluated: [ :p | p at: ' , key printString , ' ])')
+		into: anAst.
+	^ anAst
+
 ]

@@ -44,6 +44,7 @@ DdPropertyPanelPresenter >> applyChanges [
 	| layoutPage |
 	layoutPage := self pendingLayoutPage.
 	self applyPropertiesAndStyle ifFalse: [ ^ self ].
+	descriptor ifNotNil: [ :each | each markApplied ].
 	layoutPage ifNotNil: [ :page | page apply ]
 
 ]

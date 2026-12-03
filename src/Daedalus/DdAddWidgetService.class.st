@@ -78,56 +78,48 @@ is unique among all existing instance variable names."
 
 { #category : 'accessing' }
 DdAddWidgetService >> patchDefaultLayout: varName [
-	"Insert 'add: varName' into the SpBoxLayout cascade inside defaultLayout, placing it immediately before the yourself message, then recompile the method."
+	"Adds varName at the end of the root layout. The layout is edited through DdLayoutEditor, so any
+	form of defaultLayout it reads is fine; a grid or an absolute root gets the widget at its own place."
 
-	| source ast cascade yourselfMsg addMsg |
-	source := presenterClass
-		          sourceCodeAt: #defaultLayout
-		          ifAbsent: [ nil ].
-	source ifNil: [ ^ self ].
-	ast := OCParser parseMethod: source.
+	| editor root |
+	(presenterClass includesSelector: #defaultLayout) ifFalse: [ ^ self ].
+	editor := DdLayoutEditor forClass: presenterClass.
+	root := editor root.
+	(root isNil or: [ root isContainerNode not ]) ifTrue: [ ^ self ].
+	(root isKindOf: DdGridNode)
+		ifTrue: [
+			editor
+				insertGridWidget: varName
+				into: #(  )
+				atPosition: 1 @ (root children size + 1)
+				span: nil ]
+		ifFalse: [
+			(root isKindOf: DdAbsoluteNode)
+				ifTrue: [ editor insertAbsoluteWidget: varName into: #(  ) atPoint: 10 @ 10 extent: nil ]
+				ifFalse: [ editor insertWidget: varName into: #(  ) at: root children size + 1 ] ].
+	editor applyTo: presenterClass
 
-	cascade := nil.
-	ast body nodesDo: [ :node |
-			(cascade isNil and: [ node isKindOf: OCCascadeNode ]) ifTrue: [
-					(node messages anySatisfy: [ :m | m selector = #yourself ])
-						ifTrue: [ cascade := node ] ] ].
-	cascade ifNil: [ ^ self ].
-
-	yourselfMsg := cascade messages detect: [ :m |
-		               m selector = #yourself ].
-	addMsg := OCMessageNode
-		          receiver: cascade receiver copy
-		          selector: #add:
-		          arguments: { (OCVariableNode named: varName) }.
-	cascade messages
-		add: addMsg
-		beforeIndex: (cascade messages indexOf: yourselfMsg).
-
-	presenterClass compile: ast formattedCode
 ]
 
 { #category : 'accessing' }
 DdAddWidgetService >> patchInitializePresenters: varName initExpression: anExpr [
-	"Insert 'varName := anExpr' into initializePresenters right after the super call (or at the end; or as
-	the only statement of an empty method). If the method does not yet exist I compile a fresh skeleton first."
+	"Adds 'varName := anExpr' at the end of initializePresenters (before a final return, if any), so the
+	widgets come in the order they were added. A missing method is created with the super call."
 
-	| source ast superCallNode newNode |
+	| source ast newNode statements |
 	source := presenterClass sourceCodeAt: #initializePresenters ifAbsent: [ nil ].
 	source ifNil: [
-		presenterClass compile:
-			'initializePresenters' , String cr , String tab , 'super initializePresenters.' , String cr
-			, String tab , varName , ' := ' , anExpr , '.'.
+		presenterClass
+			compile: 'initializePresenters' , String cr , String cr , String tab , 'super initializePresenters.'
+				, String cr , String tab , varName , ' := ' , anExpr
+			classified: 'initialization'.
 		^ self ].
 	ast := OCParser parseMethod: source.
 	newNode := OCParser parseExpression: varName , ' := ' , anExpr.
-	ast body statements isEmpty
-		ifTrue: [ ast body addNode: newNode ]
-		ifFalse: [
-			superCallNode := ast body statements
-				                 detect: [ :stmt | stmt isMessage and: [ stmt selector = #initializePresenters ] ]
-				                 ifNone: [ ast body statements last ].
-			ast body addNode: newNode after: superCallNode ].
+	statements := ast body statements.
+	(statements notEmpty and: [ statements last isReturn ])
+		ifTrue: [ ast body addNode: newNode before: statements last ]
+		ifFalse: [ ast body addNode: newNode ].
 	presenterClass compile: ast formattedCode
 
 ]

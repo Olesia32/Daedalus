@@ -33,10 +33,10 @@ DdKeywordProperties >> applyTo: aPresenter [
 { #category : 'translating' }
 DdKeywordProperties >> patchSource: anAst [
 	"Finds every varName selector: call in anAst - as a plain statement or inside a cascade on
-	varName - and replaces its argument with value; if none exists, inserts a new statement
-	after the variable's assignment node."
+	varName - and replaces its argument with value; if none exists, adds a new statement after the
+	last line of the variable."
 
-	| matches newNode initNode |
+	| matches |
 	matches := OrderedCollection new.
 	anAst body statements do: [ :stmt |
 		(stmt isMessage or: [ stmt isCascade ]) ifTrue: [
@@ -48,12 +48,9 @@ DdKeywordProperties >> patchSource: anAst [
 	matches ifNotEmpty: [
 		matches do: [ :msg | msg arguments first replaceWith: (OCParser parseExpression: self valueSource) ].
 		^ anAst ].
-	initNode := anAst body statements
-		            detect: [ :stmt | stmt isAssignment and: [ stmt variable name = varName ] ]
-		            ifNone: [ nil ].
-	initNode ifNil: [ ^ anAst ].
-	newNode := OCParser parseExpression: varName , ' ' , selector , ' ' , self valueSource.
-	anAst body addNode: newNode after: initNode.
+	self
+		insertStatement: (OCParser parseExpression: varName , ' ' , selector , ' ' , self valueSource)
+		into: anAst.
 	^ anAst
 
 ]

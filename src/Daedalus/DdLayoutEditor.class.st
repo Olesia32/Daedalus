@@ -509,12 +509,9 @@ DdLayoutEditor >> removeMessage: arg1 fromCascade: arg2 [
 
 { #category : 'private' }
 DdLayoutEditor >> reparse [
-	"The model is a snapshot: after every edit it is rebuilt from the formatted source. A yourself
-	left in the middle of a cascade (e.g. by the 'SpScrollableLayout new yourself; yourself' template
-	once a child is added) is dropped first."
+	"The model is a snapshot: after every edit it is rebuilt from the code it now writes."
 
-	ast allChildren do: [ :node | node isCascade ifTrue: [ self dropInnerYourselfIn: node ] ].
-	self setSource: ast formattedCode
+	self setSource: self source
 
 ]
 
@@ -745,7 +742,17 @@ DdLayoutEditor >> setSource: aString [
 
 { #category : 'accessing' }
 DdLayoutEditor >> source [
-	^ ast formattedCode
+	"The edited method as code. A container left with nothing but yourself is written as its plain
+	factory (SpBoxLayout newTopToBottom); a yourself in the middle of a cascade is dropped."
+
+	| copy |
+	copy := ast copy.
+	copy allChildren do: [ :node | node isCascade ifTrue: [ self dropInnerYourselfIn: node ] ].
+	(copy allChildren select: [ :node |
+		 node isCascade and: [ node messages allSatisfy: [ :each | each selector = #yourself ] ] ]) do: [ :node |
+		node parent ifNotNil: [ :parent | parent replaceNode: node withNode: node receiver copy ] ].
+	^ copy formattedCode
+
 ]
 
 { #category : 'grid' }

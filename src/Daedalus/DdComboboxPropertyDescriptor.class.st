@@ -39,18 +39,17 @@ DdComboboxPropertyDescriptor >> addSpecificFieldsTo: aPanel for: aPresenter [
 
 { #category : 'collecting' }
 DdComboboxPropertyDescriptor >> collectPropertiesWithVarName: varName [
-	"selectIndex: is collected before items: so that, inserted one after the other right after the
-	assignment, the code sets the items first - setting them later would drop the selection."
+	"items: before selectIndex: - setting the items later would drop the selection."
 
 	| result |
 	result := super collectPropertiesWithVarName: varName.
+	self collectItemsPropertiesWith: varName into: result.
 	selectedIndexInput text asString trim ifNotEmpty: [ :text |
 		result add: (DdKeywordProperties new
 				 varName: varName;
 				 selector: 'selectIndex:';
 				 value: text asInteger;
 				 yourself) ].
-	self collectItemsPropertiesWith: varName into: result.
 	^ result
 
 ]

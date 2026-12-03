@@ -94,9 +94,23 @@ DdComponentTreePresenter >> deleteButton [
 
 { #category : 'actions' }
 DdComponentTreePresenter >> deleteSelection [
-	self editSelection: [ :editor :path |
+	"Removes the selected node from defaultLayout, then every widget that was in it and is no longer
+	in the layout: its lines in initializePresenters and its instance variable."
+
+	| node names action |
+	node := treePresenter selectedItem.
+	node ifNil: [ ^ self ].
+	names := self widgetNamesUnder: node.
+	action := changeAction.
+	changeAction := [
+		self removeUnusedWidgets: names.
+		action ifNotNil: [ action value ] ].
+	[
+		self editNode: node with: [ :editor :path |
 			editor removeAt: path.
-			path allButLast ]
+			path allButLast ] ]
+		ensure: [ changeAction := action ]
+
 ]
 
 { #category : 'accessing' }
@@ -178,6 +192,15 @@ DdComponentTreePresenter >> initializeWindow: aWindowPresenter [
 	aWindowPresenter
 		title: 'Component tree';
 		initialExtent: 320 @ 420
+]
+
+{ #category : 'private' }
+DdComponentTreePresenter >> method: aCompiledMethod refersTo: aName [
+
+	^ [ aCompiledMethod ast allChildren anySatisfy: [ :each | each isVariable and: [ each name = aName ] ] ]
+		  on: Error
+		  do: [ true ]
+
 ]
 
 { #category : 'actions' }
@@ -279,6 +302,42 @@ DdComponentTreePresenter >> refresh [
 	self showModelFrom: (DdLayoutEditor forClass: presenterClass)
 ]
 
+{ #category : 'private' }
+DdComponentTreePresenter >> removeUnusedWidgets: aCollection [
+	"For every name of aCollection that defaultLayout no longer mentions: its statements leave
+	initializePresenters (the assignment and the messages sent to it) and the instance variable goes.
+	A widget still used by another method (connectPresenters ...) is only taken out of the layout:
+	its variable and its lines stay, so that method keeps working."
+
+	| layout unused source ast kept |
+	layout := presenterClass compiledMethodAt: #defaultLayout ifAbsent: [ nil ].
+	unused := (aCollection asSet reject: [ :each |
+		           layout notNil and: [ self method: layout refersTo: each ] ]) select: [ :each |
+		          presenterClass instVarNames includes: each ].
+	kept := unused select: [ :name |
+		        presenterClass withAllSubclasses anySatisfy: [ :class |
+			        class methods anySatisfy: [ :method |
+				        method selector ~= #initializePresenters and: [ self method: method refersTo: name ] ] ] ].
+	unused := unused reject: [ :name | kept includes: name ].
+	unused ifNotEmpty: [
+		source := presenterClass sourceCodeAt: #initializePresenters ifAbsent: [ nil ].
+		source ifNotNil: [
+			ast := OCParser parseMethod: source.
+			(ast body statements select: [ :stmt |
+				 unused anySatisfy: [ :name |
+					 (DdPresenterProperties new varName: name; yourself) belongsToVar: stmt ] ]) do: [ :stmt |
+				ast body removeNode: stmt ].
+			presenterClass compile: ast formattedCode classified: 'initialization' ].
+		unused do: [ :name |
+			(presenterClass withAllSubclasses anySatisfy: [ :class |
+				 class methods anySatisfy: [ :method | self method: method refersTo: name ] ])
+				ifFalse: [ presenterClass removeInstVarNamed: name ] ] ].
+	kept ifNotEmpty: [
+		self notifyUser: (', ' join: kept asSortedCollection)
+			, ' is used in other methods - removed from the layout only, its variable and code are kept' ]
+
+]
+
 { #category : 'accessing' }
 DdComponentTreePresenter >> rootNode [
 
@@ -374,6 +433,15 @@ DdComponentTreePresenter >> whenNodeSelectedDo: aOneArgBlock [
 	"Called with the selected node, or nil when the selection is cleared."
 
 	selectionAction := aOneArgBlock
+]
+
+{ #category : 'private' }
+DdComponentTreePresenter >> widgetNamesUnder: aNode [
+
+	(aNode isKindOf: DdWidgetNode) ifTrue: [ ^ { aNode varName asString } ].
+	(aNode respondsTo: #children) ifFalse: [ ^ #(  ) ].
+	^ aNode children flatCollect: [ :each | self widgetNamesUnder: each ]
+
 ]
 
 { #category : 'accessing' }
