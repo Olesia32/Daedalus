@@ -409,16 +409,16 @@ DdCanvasPresenter >> reapplyCanvasColors [
 DdCanvasPresenter >> rebuildPreview [
 	"A fresh preview instance, laid on the grid surface at its own size."
 
-	self withoutStyleReset: [
-		| preview |
-		preview := editedPresenter class new.
-		preview build.
-		rootPreviewPresenter := preview.
-		self ensureSurfaceLayout.
-		self surfaceMorph syncPreview.
-		self installClickHooks.
-		self reapplyCanvasColors ].
+	| preview |
+	preview := editedPresenter class new.
+	preview build.
+	rootPreviewPresenter := preview.
+	self ensureSurfaceLayout.
+	self surfaceMorph syncPreview.
+	self installClickHooks.
+	self reapplyCanvasColors.
 	designer ifNotNil: [ :aDesigner | aDesigner recordHistory ]
+
 ]
 
 { #category : 'accessing' }
@@ -427,12 +427,9 @@ DdCanvasPresenter >> refreshPreview [
 	| tmp1 tmp2 tmp3 tmp4 |
 	tmp1 := selectedPresenter ifNotNil: [
 		        self instVarNameForPresenterInRoot: selectedPresenter ].
-	SpNullApplication skipReset: true.
-	[
-		rootPreviewPresenter
-			initializePresenters;
-			layout: rootPreviewPresenter defaultLayout ] ensure: [
-		SpNullApplication skipReset: false ].
+	rootPreviewPresenter
+		initializePresenters;
+		layout: rootPreviewPresenter defaultLayout.
 	tmp1 ifNotNil: [
 			tmp2 := rootPreviewPresenter class allInstVarNames indexOf: tmp1.
 			tmp2 > 0 ifTrue: [
@@ -444,6 +441,7 @@ DdCanvasPresenter >> refreshPreview [
 	designer ifNotNil: [ designer onSelectionChanged ].
 	tmp4 := tmp3 := designer.
 	tmp4 ifNotNil: [ tmp3 recordHistory ]
+
 ]
 
 { #category : 'accessing' }
@@ -649,15 +647,4 @@ DdCanvasPresenter >> updateSelectionOverlay [
 DdCanvasPresenter >> visibleCanvasRectangle [
 	"Where the canvas shows the preview right now (world coordinates), or nil."
 	^ self previewContainerMorph ifNotNil: [ :morph | DdCanvasMap clipRectangleOf: morph ]
-]
-
-{ #category : 'private' }
-DdCanvasPresenter >> withoutStyleReset: aBlock [
-	"Runs aBlock with SpNullApplication's reset switched off: it closes every window, the designer
-	included. The switch goes back on only after the current UI cycle, because components finish
-	styling themselves in callbacks deferred to that cycle, and those must not reset either."
-
-	SpNullApplication skipReset: true.
-	^ aBlock ensure: [
-		  UIManager default defer: [ SpNullApplication skipReset: false ] ]
 ]

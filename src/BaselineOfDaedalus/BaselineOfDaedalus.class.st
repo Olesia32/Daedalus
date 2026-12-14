@@ -1,7 +1,11 @@
 "
 I am the Metacello baseline of Daedalus. I load the core packages together with their dependency SpecComponentsLibrary,
-and the tests in Daedalus-Tests. After loading I patch `SpNullApplication` so the designer can rebuild its preview without
-Spec closing every window.
+and the tests in Daedalus-Tests.
+
+Daedalus needs the current SpecComponentsLibrary. When the image already has an older one, Metacello loads it again
+from the Iceberg clone the image keeps, and it never fetches that clone. So before declaring the dependency I
+fast-forward such a clone to the remote master (see `#updateSpecComponentsLibraryClones`). Nothing is loaded into the
+image at that step: Metacello loads the new code itself right after.
 
 ### Groups
 - 'Core' — Daedalus-AbsoluteLayout and Daedalus
@@ -14,6 +18,7 @@ Spec closing every window.
 
 ### Public API
 - `BaselineOfDaedalus>>#baseline:` — declares the packages, their dependencies and the load groups
+- `BaselineOfDaedalus class>>#specComponentsLibraryRepository` — where SpecComponentsLibrary is loaded from
 "
 Class {
 	#name : 'BaselineOfDaedalus',
@@ -22,14 +27,23 @@ Class {
 	#package : 'BaselineOfDaedalus'
 }
 
+{ #category : 'accessing' }
+BaselineOfDaedalus class >> specComponentsLibraryRepository [
+
+	^ 'github://Olesia32/pharo-spec-components:master/src'
+
+]
+
 { #category : 'baselines' }
 BaselineOfDaedalus >> baseline: spec [
- 
+
 	<baseline>
 	spec for: #common do: [
+		self updateSpecComponentsLibraryClones.
+
 		spec
 			baseline: 'SpecComponentsLibrary'
-			with: [ spec repository: 'github://Olesia32/pharo-spec-components/src' ].
+			with: [ spec repository: self class specComponentsLibraryRepository ].
 
 		spec
 			package: 'Daedalus-AbsoluteLayout';
@@ -41,43 +55,29 @@ BaselineOfDaedalus >> baseline: spec [
 		spec
 			group: 'Core' with: #( 'Daedalus-AbsoluteLayout' 'Daedalus' );
 			group: 'Tests' with: #( 'Daedalus-Tests' );
-			group: 'default' with: #( 'Core' 'Tests' ).
-
-		spec postLoadDoIt: #patchSpNullApplication ]
+			group: 'default' with: #( 'Core' 'Tests' ) ]
 
 ]
 
-{ #category : 'actions' }
-BaselineOfDaedalus >> patchSpNullApplication [ 
- 
-	(SpNullApplication classVarNames includes: #SkipReset) ifFalse: [
-		(RBAddClassVariableRefactoring
-			 variable: 'SkipReset'
-			 class: SpNullApplication) execute ].
- 
-	(SpNullApplication class includesSelector: #skipReset:) ifFalse: [
-		SpNullApplication class
-			compile: 'skipReset: aBoolean
-	SkipReset := aBoolean'
-			classified: 'accessing' ].
- 
-	(SpNullApplication class includesSelector: #skipReset) ifFalse: [
-		SpNullApplication class
-			compile: 'skipReset
-	^ SkipReset ifNil: [ false ]'
-			classified: 'accessing' ].
+{ #category : 'private' }
+BaselineOfDaedalus >> isSpecComponentsLibraryClone: aRepository [
 
-	((SpNullApplication class sourceCodeAt: #reset ifAbsent: [ '' ])
-		 includesSubstring: 'skipReset') ifFalse: [
-		SpNullApplication class
-			compile: 'reset
-	<script>
-	self skipReset ifTrue: [
-		DefaultApplication := nil.
-		^ self ].
-	DefaultApplication ifNotNil: [ DefaultApplication reset ].
-	DefaultApplication := nil'
-			classified: ((SpNullApplication class includesSelector: #reset)
-					 ifTrue: [ (SpNullApplication class >> #reset) protocolName ]
-					 ifFalse: [ 'instance creation' ]) ]
+	^ aRepository name = 'pharo-spec-components' or: [
+		  aRepository remotes anySatisfy: [ :remote |
+			  remote url includesSubstring: 'Olesia32/pharo-spec-components' ] ]
+
+]
+
+{ #category : 'private' }
+BaselineOfDaedalus >> updateSpecComponentsLibraryClones [
+	"Fast-forwards every Iceberg clone of SpecComponentsLibrary in the image to the remote master, so
+	that Metacello, which reuses such a clone as it is, loads the current version."
+
+	| iceRepositoryClass |
+	iceRepositoryClass := Smalltalk at: #IceRepository ifAbsent: [ ^ self ].
+	iceRepositoryClass registry do: [ :each |
+		([ each isValid and: [ self isSpecComponentsLibraryClone: each ] ]
+			 on: Error
+			 do: [ false ]) ifTrue: [ self updateClone: each ] ]
+
 ]

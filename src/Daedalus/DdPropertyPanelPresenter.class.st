@@ -82,10 +82,8 @@ DdPropertyPanelPresenter >> applyPropertiesAndStyle [
 			ifNil: [ self inform: 'Compilation error' ]
 			ifNotNil: [
 				renamed ifFalse: [
-					SpNullApplication skipReset: true.
-					[ propsList do: [ :props |
-						[ props applyTo: subPresenter ] on: Error do: [ needsRefresh := true ] ] ]
-						ensure: [ SpNullApplication skipReset: false ].
+					propsList do: [ :props |
+						[ props applyTo: subPresenter ] on: Error do: [ needsRefresh := true ] ].
 					needsRefresh ifTrue: [ canvas refreshPreview ] ] ] ].
 	renamed ifTrue: [
 		designer := canvas ifNotNil: [ :aCanvas | aCanvas designer ].
@@ -94,6 +92,7 @@ DdPropertyPanelPresenter >> applyPropertiesAndStyle [
 			^ true ] ].
 	self refreshCodeEditor.
 	^ true
+
 
 ]
 
