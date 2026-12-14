@@ -69,6 +69,30 @@ BaselineOfDaedalus >> isSpecComponentsLibraryClone: aRepository [
 ]
 
 { #category : 'private' }
+BaselineOfDaedalus >> updateClone: aRepository [
+
+	[
+		| remote remoteMaster localMaster |
+		remote := aRepository remotes
+			          detect: [ :each |
+				          each url includesSubstring:
+					          'Olesia32/pharo-spec-components' ]
+			          ifNone: [ ^ self ].
+		aRepository fetchFrom: remote.
+		remoteMaster := remote
+			                remoteBranchNamed: 'master'
+			                ifAbsent: [ ^ self ].
+		localMaster := aRepository
+			               branchNamed: 'master'
+			               ifAbsent: [ ^ self ].
+		(localMaster commit ~= remoteMaster commit and: [
+			 remoteMaster includesCommit: localMaster commit ]) ifTrue: [
+			localMaster commit: remoteMaster commit ] ]
+		on: Error
+		do: [ :error |  ]
+]
+
+{ #category : 'private' }
 BaselineOfDaedalus >> updateSpecComponentsLibraryClones [
 	"Fast-forwards every Iceberg clone of SpecComponentsLibrary in the image to the remote master, so
 	that Metacello, which reuses such a clone as it is, loads the current version."
